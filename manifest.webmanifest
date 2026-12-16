@@ -1,6 +1,6 @@
 {
-  "name": "Wardrobe",
-  "short_name": "Wardrobe",
+  "name": "Closet",
+  "short_name": "Closet",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
