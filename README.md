@@ -1,0 +1,17 @@
+# Wardrobe (MVP)
+
+A static web app that lists 167 pieces from Becca's wardrobe, with category filters, search and an item page for each piece.
+
+## Deploy on Vercel
+1. Go to vercel.com/new and sign in.
+2. Drag this `wardrobe` folder onto the page. If you see "Import Git Repository" instead, choose the option to deploy from your computer, or install the Vercel CLI and run `npx vercel` in this folder.
+3. Framework preset: **Other**. There's no build command or output directory to set. Click **Deploy**.
+4. Optional: add a subdomain such as `wardrobe.yourdomain.com` under Project → Settings → Domains.
+
+## Install on iPhone
+Open the site in Safari, then tap Share → **Add to Home Screen**. It opens full-screen like an app. Photos you've viewed are saved for offline use.
+
+## Files
+- `index.html`: the app (data inline)
+- `img/`: one photo per piece (`w<n>.webp`, where n is the item's position in whering-closet.json)
+- `manifest.webmanifest`, `icons/`, `sw.js`: what makes it installable
