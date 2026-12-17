@@ -1,0 +1,728 @@
+{
+  "version": 1,
+  "status": "draft",
+  "source": "Whering category picker (screenshots, 2026-12-17), renamed for US English",
+  "notes": "Three levels: category > subcategory > type (type is optional and only some subcategories have types). Ids are stable; labels can change. 'whering' is Whering's own (British) label. 'added' marks entries that Whering doesn't have. 'aliases' are item names (from the Whering import or a product page) that should land on that entry; they drive the first-pass suggestions.",
+  "categories": [
+    {
+      "id": "tops",
+      "label": "Tops",
+      "whering": "Tops",
+      "subcategories": [
+        {
+          "id": "shirts-blouses",
+          "label": "Shirts & blouses",
+          "whering": "Shirts",
+          "aliases": [
+            "Shirt",
+            "Blouse",
+            "Short sleeved shirt",
+            "3/4-sleeve shirt",
+            "Button-up",
+            "Button-down"
+          ]
+        },
+        {
+          "id": "t-shirts",
+          "label": "T-shirts",
+          "whering": "T-shirts",
+          "aliases": [
+            "T-shirt",
+            "Tee",
+            "Short-sleeved T-shirt",
+            "V-neck T-shirt",
+            "Long-sleeved T-shirt"
+          ]
+        },
+        {
+          "id": "tops",
+          "label": "Tanks, camis & fashion tops",
+          "whering": "Tops",
+          "aliases": [
+            "Top",
+            "Tank top",
+            "Camisole",
+            "Corset top",
+            "Crop top",
+            "Halter neck",
+            "Tube top",
+            "Vest"
+          ]
+        },
+        {
+          "id": "bodysuits",
+          "label": "Bodysuits",
+          "whering": "Bodies",
+          "aliases": [
+            "Bodysuit",
+            "Body"
+          ],
+          "note": "Whering files these under Full body; US stores file them under Tops."
+        },
+        {
+          "id": "sweaters-cardigans",
+          "label": "Sweaters & cardigans",
+          "whering": "Jumpers & Cardigans",
+          "aliases": [
+            "Jumper",
+            "Sweater",
+            "Cardigan",
+            "Turtleneck",
+            "Polo neck",
+            "Sweater vest",
+            "Knitted vest"
+          ]
+        },
+        {
+          "id": "hoodies-sweatshirts",
+          "label": "Hoodies & sweatshirts",
+          "whering": "Hoodies & Sweatshirts",
+          "aliases": [
+            "Hoodie",
+            "Sweatshirt"
+          ]
+        },
+        {
+          "id": "activewear",
+          "label": "Activewear",
+          "whering": "Activewear",
+          "aliases": [
+            "Sports bra",
+            "Sports top"
+          ]
+        },
+        {
+          "id": "other",
+          "label": "Other tops",
+          "whering": "Other tops"
+        }
+      ]
+    },
+    {
+      "id": "bottoms",
+      "label": "Bottoms",
+      "whering": "Bottoms",
+      "subcategories": [
+        {
+          "id": "skirts",
+          "label": "Skirts",
+          "whering": "Skirts",
+          "aliases": [
+            "Skirt",
+            "Mini skirt",
+            "Midi skirt",
+            "Maxi skirt"
+          ]
+        },
+        {
+          "id": "pants",
+          "label": "Pants",
+          "whering": "Trousers",
+          "types": [
+            {
+              "id": "pants",
+              "label": "Pants",
+              "whering": "Trousers",
+              "aliases": [
+                "Trousers",
+                "Pants"
+              ]
+            },
+            {
+              "id": "dress-pants",
+              "label": "Dress pants",
+              "whering": "Suit trousers",
+              "aliases": [
+                "Suit trousers",
+                "Tailored trousers",
+                "Slacks"
+              ]
+            },
+            {
+              "id": "cropped",
+              "label": "Cropped pants",
+              "whering": "Cropped trousers",
+              "aliases": [
+                "Cropped trousers",
+                "Capris"
+              ]
+            },
+            {
+              "id": "flare",
+              "label": "Flare pants",
+              "whering": "Flared trousers",
+              "aliases": [
+                "Flared trousers",
+                "Flares"
+              ]
+            },
+            {
+              "id": "wide-leg",
+              "label": "Wide-leg pants",
+              "whering": "Wide leg trousers",
+              "aliases": [
+                "Wide leg trousers",
+                "Palazzo pants"
+              ]
+            },
+            {
+              "id": "chinos",
+              "label": "Chinos",
+              "whering": "Chinos",
+              "aliases": [
+                "Chinos",
+                "Khakis"
+              ]
+            },
+            {
+              "id": "cargo",
+              "label": "Cargo pants",
+              "whering": "Cargo pants",
+              "aliases": [
+                "Cargo pants",
+                "Cargo trousers"
+              ]
+            },
+            {
+              "id": "culottes",
+              "label": "Culottes",
+              "whering": "Culottes",
+              "aliases": [
+                "Culottes"
+              ]
+            },
+            {
+              "id": "corduroy",
+              "label": "Corduroy pants",
+              "whering": "Corduroy trousers",
+              "aliases": [
+                "Corduroy trousers",
+                "Cords"
+              ]
+            },
+            {
+              "id": "linen",
+              "label": "Linen pants",
+              "whering": "Linen trousers",
+              "aliases": [
+                "Linen trousers"
+              ]
+            },
+            {
+              "id": "carpenter",
+              "label": "Carpenter pants",
+              "whering": "Carpenter trousers",
+              "aliases": [
+                "Carpenter trousers"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "jeans",
+          "label": "Jeans",
+          "whering": "Jeans",
+          "aliases": [
+            "Jeans",
+            "Straight leg jeans",
+            "Bootcut jeans",
+            "Wide leg jeans",
+            "Skinny jeans",
+            "Mom jeans"
+          ]
+        },
+        {
+          "id": "shorts",
+          "label": "Shorts",
+          "whering": "Shorts",
+          "aliases": [
+            "Shorts",
+            "Tailored shorts",
+            "Denim shorts"
+          ]
+        },
+        {
+          "id": "leggings",
+          "label": "Leggings",
+          "added": true,
+          "aliases": [
+            "Leggings"
+          ],
+          "note": "Not in Whering (it would put these in Activewear or Other bottoms). Two of your pieces are fashion leggings, not gym wear."
+        },
+        {
+          "id": "activewear",
+          "label": "Activewear",
+          "whering": "Activewear",
+          "aliases": [
+            "Joggers",
+            "Bike shorts",
+            "Sweatpants"
+          ]
+        },
+        {
+          "id": "other",
+          "label": "Other bottoms",
+          "whering": "Other bottoms"
+        }
+      ]
+    },
+    {
+      "id": "dresses",
+      "label": "Dresses & jumpsuits",
+      "whering": "Full body",
+      "subcategories": [
+        {
+          "id": "dresses",
+          "label": "Dresses",
+          "whering": "Dress",
+          "aliases": [
+            "Dress",
+            "Mini dress",
+            "Midi dress",
+            "Maxi dress",
+            "Kaftan",
+            "Slip dress"
+          ]
+        },
+        {
+          "id": "jumpsuits-rompers",
+          "label": "Jumpsuits & rompers",
+          "whering": "Jumpsuits",
+          "aliases": [
+            "Jumpsuit",
+            "Playsuit",
+            "Romper",
+            "Overalls",
+            "Dungarees"
+          ]
+        },
+        {
+          "id": "suits",
+          "label": "Suits",
+          "whering": "Suits",
+          "aliases": [
+            "Suit",
+            "Two-piece set",
+            "Co-ord"
+          ]
+        },
+        {
+          "id": "workwear",
+          "label": "Workwear",
+          "whering": "Workwear",
+          "aliases": [
+            "Scrubs",
+            "Uniform"
+          ]
+        },
+        {
+          "id": "activewear",
+          "label": "Activewear",
+          "whering": "Activewear",
+          "aliases": [
+            "Unitard",
+            "Catsuit"
+          ]
+        },
+        {
+          "id": "robes",
+          "label": "Robes",
+          "whering": "Robes",
+          "aliases": [
+            "Robe",
+            "Dressing gown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outerwear",
+      "label": "Outerwear",
+      "whering": "Outerwear",
+      "subcategories": [
+        {
+          "id": "coats",
+          "label": "Coats",
+          "whering": "Coats",
+          "aliases": [
+            "Coat",
+            "Trench coat",
+            "Fur coat",
+            "Puffer",
+            "Parka"
+          ]
+        },
+        {
+          "id": "jackets",
+          "label": "Jackets",
+          "whering": "Jackets",
+          "aliases": [
+            "Jacket",
+            "Blazer",
+            "Bomber jacket",
+            "Leather jacket",
+            "Denim jacket",
+            "Gilet",
+            "Kimono"
+          ]
+        },
+        {
+          "id": "capes-ponchos",
+          "label": "Capes & ponchos",
+          "whering": "Capes",
+          "aliases": [
+            "Cape",
+            "Poncho"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intimates",
+      "label": "Underwear & sleepwear",
+      "whering": "Underwear & Nightwear",
+      "proposed": true,
+      "subcategories": [
+        {
+          "id": "bras",
+          "label": "Bras & bralettes",
+          "whering": null,
+          "aliases": [
+            "Bra",
+            "Bralette"
+          ]
+        },
+        {
+          "id": "underwear",
+          "label": "Underwear",
+          "whering": null,
+          "aliases": [
+            "Knickers",
+            "Pants (underwear)",
+            "Briefs",
+            "Thong"
+          ]
+        },
+        {
+          "id": "shapewear",
+          "label": "Shapewear & slips",
+          "whering": null,
+          "aliases": [
+            "Shapewear",
+            "Slip"
+          ]
+        },
+        {
+          "id": "sleepwear",
+          "label": "Pajamas & loungewear",
+          "whering": null,
+          "aliases": [
+            "Pyjamas",
+            "Pajamas",
+            "Nightie",
+            "Nightdress"
+          ]
+        }
+      ],
+      "note": "Whering's subcategories for this one weren't in the screenshots, so these are my guesses."
+    },
+    {
+      "id": "shoes",
+      "label": "Shoes",
+      "whering": "Footwear",
+      "subcategories": [
+        {
+          "id": "flats",
+          "label": "Flats",
+          "whering": "Flats",
+          "aliases": [
+            "Ballet flats",
+            "Loafers",
+            "Pumps (flat)"
+          ]
+        },
+        {
+          "id": "heels",
+          "label": "Heels",
+          "whering": "Heels",
+          "aliases": [
+            "Heels",
+            "Heeled mules",
+            "Court shoes",
+            "Pumps",
+            "Stilettos"
+          ]
+        },
+        {
+          "id": "sandals",
+          "label": "Sandals",
+          "whering": "Sandals",
+          "aliases": [
+            "Sandals",
+            "Platform sandals",
+            "Slides",
+            "Flip flops"
+          ]
+        },
+        {
+          "id": "boots",
+          "label": "Boots",
+          "whering": "Boots",
+          "aliases": [
+            "Boots",
+            "Ankle boots",
+            "Knee-high boots",
+            "Wellies"
+          ]
+        },
+        {
+          "id": "sneakers",
+          "label": "Sneakers",
+          "whering": "Sports shoes",
+          "aliases": [
+            "Trainers",
+            "Sneakers",
+            "Leather sneakers",
+            "Sports shoes"
+          ]
+        },
+        {
+          "id": "work-shoes",
+          "label": "Work shoes",
+          "whering": "Workwear",
+          "aliases": [
+            "Safety shoes",
+            "Clogs"
+          ]
+        },
+        {
+          "id": "slippers",
+          "label": "Slippers",
+          "whering": "Slippers",
+          "aliases": [
+            "Slippers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bags",
+      "label": "Bags",
+      "whering": "Bags",
+      "subcategories": [
+        {
+          "id": "everyday",
+          "label": "Everyday bags",
+          "whering": "Daily bags",
+          "aliases": [
+            "Bag",
+            "Handbag",
+            "Purse",
+            "Shoulder bag",
+            "Crossbody",
+            "Tote",
+            "Clutch"
+          ],
+          "note": "A US 'purse' is a handbag, so it lands here, not in Wallets."
+        },
+        {
+          "id": "work",
+          "label": "Work bags",
+          "whering": "Work bags",
+          "aliases": [
+            "Laptop bag",
+            "Briefcase"
+          ]
+        },
+        {
+          "id": "luggage",
+          "label": "Luggage",
+          "whering": "Luggage",
+          "aliases": [
+            "Suitcase",
+            "Weekender",
+            "Holdall",
+            "Duffel"
+          ]
+        },
+        {
+          "id": "backpacks",
+          "label": "Backpacks",
+          "whering": "Backpacks",
+          "aliases": [
+            "Backpack",
+            "Rucksack"
+          ]
+        },
+        {
+          "id": "wallets",
+          "label": "Wallets",
+          "whering": "Purses",
+          "aliases": [
+            "Wallet",
+            "Card holder",
+            "Coin purse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessories",
+      "label": "Accessories",
+      "whering": "Accessories",
+      "subcategories": [
+        {
+          "id": "jewelry",
+          "label": "Jewelry",
+          "whering": "Jewellery",
+          "aliases": [
+            "Necklace",
+            "Earrings",
+            "Ring",
+            "Bracelet",
+            "Jewellery"
+          ]
+        },
+        {
+          "id": "hair",
+          "label": "Hair accessories",
+          "whering": "Hair Accessories",
+          "aliases": [
+            "Headband",
+            "Hair clip",
+            "Scrunchie",
+            "Hair slide",
+            "Alice band"
+          ]
+        },
+        {
+          "id": "hats",
+          "label": "Hats",
+          "whering": "Hats",
+          "aliases": [
+            "Hat",
+            "Cap",
+            "Beanie",
+            "Bobble hat"
+          ]
+        },
+        {
+          "id": "eyewear",
+          "label": "Sunglasses & glasses",
+          "whering": "Glasses",
+          "aliases": [
+            "Sunglasses",
+            "Glasses",
+            "Sunnies"
+          ]
+        },
+        {
+          "id": "belts",
+          "label": "Belts",
+          "whering": "Belts",
+          "aliases": [
+            "Belt"
+          ]
+        },
+        {
+          "id": "scarves-gloves",
+          "label": "Scarves & gloves",
+          "whering": "Scarves and gloves",
+          "aliases": [
+            "Scarf",
+            "Gloves",
+            "Bandana"
+          ]
+        },
+        {
+          "id": "socks-tights",
+          "label": "Socks & tights",
+          "whering": "Socks and tights",
+          "aliases": [
+            "Socks",
+            "Tights",
+            "Stockings"
+          ]
+        },
+        {
+          "id": "ties",
+          "label": "Ties",
+          "whering": "Ties",
+          "aliases": [
+            "Tie",
+            "Bow tie"
+          ]
+        },
+        {
+          "id": "other",
+          "label": "Other accessories",
+          "whering": "Other accessories"
+        }
+      ]
+    },
+    {
+      "id": "swimwear",
+      "label": "Swimwear",
+      "whering": "Swimwear",
+      "subcategories": [
+        {
+          "id": "swimsuits",
+          "label": "Swimsuits & bikinis",
+          "whering": "Swimwear",
+          "aliases": [
+            "Bikini",
+            "Swimsuit",
+            "Swimming costume",
+            "One-piece"
+          ]
+        },
+        {
+          "id": "cover-ups",
+          "label": "Cover-ups",
+          "whering": "Beachwear",
+          "aliases": [
+            "Sarong",
+            "Beach dress",
+            "Kaftan (beach)"
+          ]
+        }
+      ]
+    }
+  ],
+  "americanize": {
+    "_note": "British word -> US word for Whering labels and imported item names, whole words, longest match first. 'purse' is left out on purpose: Whering's 'Purses' means wallets, but imported item names use 'Purse' for handbags.",
+    "trousers": "pants",
+    "trouser": "pant",
+    "suit trousers": "dress pants",
+    "flared": "flare",
+    "jumper": "sweater",
+    "jumpers": "sweaters",
+    "polo neck": "turtleneck",
+    "vest": "tank top",
+    "waistcoat": "vest",
+    "gilet": "vest",
+    "playsuit": "romper",
+    "dungarees": "overalls",
+    "bodies": "bodysuits",
+    "body": "bodysuit",
+    "trainers": "sneakers",
+    "sports shoes": "sneakers",
+    "court shoes": "pumps",
+    "wellies": "rain boots",
+    "rucksack": "backpack",
+    "holdall": "duffel bag",
+    "jewellery": "jewelry",
+    "knickers": "underwear",
+    "pyjamas": "pajamas",
+    "nightwear": "sleepwear",
+    "dressing gown": "robe",
+    "swimming costume": "swimsuit",
+    "beachwear": "cover-ups",
+    "braces": "suspenders",
+    "alice band": "headband",
+    "hair slide": "barrette",
+    "bobble hat": "beanie",
+    "daily bags": "everyday bags"
+  }
+}
