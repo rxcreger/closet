@@ -247,9 +247,8 @@ const catText = i => LABEL[i.g] + (i.g === 'other' || i.n === 'Uncategorized' ? 
 function fillRows(i) {
   $('dn').textContent = LABEL[i.g];
   if (!owner) {
-    // Visitors: read-only, and rows with nothing in them are left out
-    const show = (k, v) => v ? row(k, v) : '';
-    $('drows').innerHTML = row('Category', esc(catText(i))) + show('Colors', chips(i.c, true)) + show('Tags', chips(i.t)) + show('Brand', i.b && esc(i.b));
+    // Visitors: read-only; empty rows read "Not added"
+    $('drows').innerHTML = row('Category', esc(catText(i))) + row('Colors', chips(i.c, true)) + row('Tags', chips(i.t)) + row('Brand', i.b && esc(i.b));
     return;
   }
   $('drows').innerHTML = `<div class="row pick"><dt id="catk">Category</dt><dd><button type="button" class="catbtn" id="catbtn" aria-haspopup="dialog" aria-labelledby="catk catv"><span id="catv">${esc(catText(i))}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="colk">Colors</dt><dd><button type="button" class="catbtn" id="colbtn" aria-haspopup="dialog" aria-labelledby="colk colv"><span id="colv" class="colv">${i.c.length ? chips(i.c, true) : '<span class="add">Add colors</span>'}</span>${CHEV}</button></dd></div>` + row('Tags', chips(i.t)) + `<div class="row pick"><dt id="brk">Brand</dt><dd><button type="button" class="catbtn" id="brbtn" aria-haspopup="dialog" aria-labelledby="brk brv"><span id="brv"${i.b ? '' : ' class="brnone"'}>${esc(i.b || 'Add brand')}</span>${CHEV}</button></dd></div>` + row('Size') + row('Condition') + row('Price');
