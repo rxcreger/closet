@@ -160,7 +160,7 @@ function render() {
   document.querySelectorAll('.cat').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === group));
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const list = ITEMS.filter(i => (group === 'all' || i.g === group) && words.every(w => i.h.includes(w)));
-  $('grid').innerHTML = list.map(i => `<a class="tile" href="#${i.id}"><span class="ph"><img src="img/${i.id}.webp?v=2"${i.p ? ' class="full"' : ''} alt="${esc(nm(i))}" loading="lazy" decoding="async"></span><span class="nm">${esc(nm(i))}</span></a>`).join('');
+  $('grid').innerHTML = list.map(i => `<a class="tile" href="#${i.id}"><span class="ph"><img src="img/${i.id}.webp?v=2"${i.p ? ' class="full"' : ''} alt="${esc(nm(i))}" loading="lazy" decoding="async"></span></a>`).join('');
   $('empty').hidden = list.length > 0;
 }
 document.querySelector('.cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; group = b.dataset.g; try { localStorage.setItem('wd-group', group); } catch (er) {} render(); window.scrollTo({ top: 0 }); });
