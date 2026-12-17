@@ -77,6 +77,24 @@ def call_gemini(png, prompt, models):
     raise SystemExit(f'No model worked. Last error: {last}')
 
 
+def chroma_out(im, bg):
+    """Chroma background (the garment never contains it): key every pixel near it,
+    including gaps like between arm and body, with a soft ramp, and remove colour spill."""
+    r, g, b = im.convert('RGB').split()
+    if bg == GREEN:   # green spill: G no higher than max(R, B)
+        key = ImageChops.subtract(g, ImageChops.lighter(r, b))
+        g = ImageChops.darker(g, ImageChops.lighter(r, b))
+    else:             # magenta spill: R and B no higher than G + a little
+        key = ImageChops.subtract(ImageChops.darker(r, b), g)
+        cap = g.point(lambda v: min(255, v + 10))
+        r, b = ImageChops.darker(r, cap), ImageChops.darker(b, cap)
+    alpha = key.point(lambda v: 255 if v < 40 else 0 if v > 110 else int(255 * (110 - v) / 70))
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    out = Image.merge('RGBA', (r, g, b, alpha))
+    box = alpha.point(lambda v: 255 if v > 8 else 0).getbbox()
+    return out.crop(box) if box else out
+
+
 def knock_out(im, bg, tol=38):
     """Make the flat background transparent: flood-fill from the edges, so white
     or grey inside the garment (like the inner neckline) stays."""
@@ -129,9 +147,14 @@ def cmd_edit(args):
         bg, bg_name = pick_background(it.get('c') or [])
         buf = io.BytesIO(); src.save(buf, 'PNG')
         prompt = PROMPT.format(name=it.get('n', 'garment').lower(), bg_name=bg_name, bg_hex='#%02X%02X%02X' % bg)
-        model, raw = call_gemini(buf.getvalue(), prompt, models)
-        open(os.path.join(OUT, f'{iid}.raw.png'), 'wb').write(raw)
-        cut = knock_out(Image.open(io.BytesIO(raw)), bg)
+        raw_path = os.path.join(OUT, f'{iid}.raw.png')
+        if args.reuse and os.path.exists(raw_path):  # redo the cutout without a new Gemini call
+            model, raw = 'saved', open(raw_path, 'rb').read()
+        else:
+            model, raw = call_gemini(buf.getvalue(), prompt, models)
+            open(raw_path, 'wb').write(raw)
+        raw_im = Image.open(io.BytesIO(raw))
+        cut = knock_out(raw_im, bg) if bg == WHITE else chroma_out(raw_im, bg)
         cut.save(os.path.join(OUT, f'{iid}.webp'), 'WEBP', quality=90, method=6)
         compare(src, cut, it.get('n')).save(os.path.join(OUT, f'{iid}.compare.jpg'), quality=88)
         print(f'{iid} ({it.get("n")}): {model} -> {OUT}/{iid}.compare.jpg')
@@ -163,7 +186,7 @@ def cmd_list(_):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
-    e = sub.add_parser('edit'); e.add_argument('ids', nargs='+'); e.add_argument('--model'); e.set_defaults(f=cmd_edit)
+    e = sub.add_parser('edit'); e.add_argument('ids', nargs='+'); e.add_argument('--model'); e.add_argument('--reuse', action='store_true', help='reuse out/<id>.raw.png'); e.set_defaults(f=cmd_edit)
     a = sub.add_parser('apply'); a.add_argument('ids', nargs='+'); a.set_defaults(f=cmd_apply)
     sub.add_parser('list').set_defaults(f=cmd_list)
     args = ap.parse_args(); args.f(args)
