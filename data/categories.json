@@ -469,15 +469,6 @@
           ]
         },
         {
-          "id": "work-shoes",
-          "label": "Work shoes",
-          "whering": "Workwear",
-          "aliases": [
-            "Safety shoes",
-            "Clogs"
-          ]
-        },
-        {
           "id": "slippers",
           "label": "Slippers",
           "whering": "Slippers",
@@ -493,41 +484,6 @@
       "whering": "Bags",
       "subcategories": [
         {
-          "id": "everyday",
-          "label": "Everyday bags",
-          "whering": "Daily bags",
-          "aliases": [
-            "Bag",
-            "Handbag",
-            "Purse",
-            "Shoulder bag",
-            "Crossbody",
-            "Tote",
-            "Clutch"
-          ],
-          "note": "A US 'purse' is a handbag, so it lands here, not in Wallets."
-        },
-        {
-          "id": "work",
-          "label": "Work bags",
-          "whering": "Work bags",
-          "aliases": [
-            "Laptop bag",
-            "Briefcase"
-          ]
-        },
-        {
-          "id": "luggage",
-          "label": "Luggage",
-          "whering": "Luggage",
-          "aliases": [
-            "Suitcase",
-            "Weekender",
-            "Holdall",
-            "Duffel"
-          ]
-        },
-        {
           "id": "backpacks",
           "label": "Backpacks",
           "whering": "Backpacks",
@@ -537,14 +493,30 @@
           ]
         },
         {
-          "id": "wallets",
-          "label": "Wallets",
+          "id": "purses",
+          "label": "Purses",
           "whering": "Purses",
           "aliases": [
-            "Wallet",
-            "Card holder",
-            "Coin purse"
-          ]
+            "Purse",
+            "Bag",
+            "Handbag",
+            "Shoulder bag",
+            "Crossbody",
+            "Tote",
+            "Clutch",
+            "Wallet"
+          ],
+          "note": "Kept Whering's name. Handbags and wallets both land here."
+        },
+        {
+          "id": "evening-bags",
+          "label": "Evening bags",
+          "added": true,
+          "aliases": [
+            "Evening bag",
+            "Clutch (evening)"
+          ],
+          "note": "Not in Whering."
         }
       ]
     },

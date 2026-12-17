@@ -82,18 +82,15 @@ Own category (new id; existing jumpsuits move here from dresses). Rompers and ov
 | Sandals | |  |  |
 | Boots | |  |  |
 | Sneakers | | Sports shoes |  |
-| Work shoes | | Workwear |  |
 | Slippers | |  |  |
 
 ## Bags
 
 | Subcategory | Type | Whering name | Notes |
 |---|---|---|---|
-| Everyday bags | | Daily bags | A US 'purse' is a handbag, so it lands here, not in Wallets. |
-| Work bags | |  |  |
-| Luggage | |  |  |
 | Backpacks | |  |  |
-| Wallets | | Purses |  |
+| Purses | |  | Kept Whering's name. Handbags and wallets both land here. |
+| Evening bags | | _(not in screenshots)_ | added. Not in Whering. |
 
 ## Accessories
 
