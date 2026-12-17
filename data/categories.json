@@ -108,6 +108,15 @@
           ]
         },
         {
+          "id": "kimonos",
+          "label": "Kimonos",
+          "added": true,
+          "aliases": [
+            "Kimono"
+          ],
+          "note": "Not in Whering."
+        },
+        {
           "id": "other",
           "label": "Other tops",
           "whering": "Other tops",
@@ -405,8 +414,7 @@
             "Bomber jacket",
             "Leather jacket",
             "Denim jacket",
-            "Gilet",
-            "Kimono"
+            "Gilet"
           ]
         },
         {

@@ -19,6 +19,7 @@ Generated from `data/categories.json` by `tools/categories/render.js`. Edit the 
 | Sweaters & cardigans | | Jumpers & Cardigans |  |
 | Hoodies & sweatshirts | | Hoodies & Sweatshirts |  |
 | Activewear | |  |  |
+| Kimonos | | _(not in screenshots)_ | added. Not in Whering. |
 | Other tops | |  | Bralettes and tube tops go here, and so do plain "Top" items until reviewed. |
 
 ## Bottoms
