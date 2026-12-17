@@ -103,7 +103,6 @@ Own category (new id; existing jumpsuits move here from dresses). Rompers and ov
 | Belts | |  |  |
 | Scarves & gloves | | Scarves and gloves |  |
 | Socks & tights | | Socks and tights |  |
-| Ties | |  |  |
 | Other accessories | |  |  |
 
 ## Swimwear

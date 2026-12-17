@@ -599,15 +599,6 @@
           ]
         },
         {
-          "id": "ties",
-          "label": "Ties",
-          "whering": "Ties",
-          "aliases": [
-            "Tie",
-            "Bow tie"
-          ]
-        },
-        {
           "id": "other",
           "label": "Other accessories",
           "whering": "Other accessories"
