@@ -90,6 +90,7 @@ Own category (new id; existing jumpsuits move here from dresses). Rompers and ov
 |---|---|---|---|
 | Backpacks | |  |  |
 | Purses | |  | Kept Whering's name. Handbags and wallets both land here. |
+| Fanny packs | | _(not in screenshots)_ | added. Not in Whering. 'Bum bag' is the UK word. |
 | Evening bags | | _(not in screenshots)_ | added. Not in Whering. |
 
 ## Accessories
@@ -147,3 +148,4 @@ Own category (new id; existing jumpsuits move here from dresses). Rompers and ov
 | hair slide | barrette |
 | bobble hat | beanie |
 | daily bags | everyday bags |
+| bum bag | fanny pack |

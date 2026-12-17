@@ -509,6 +509,17 @@
           "note": "Kept Whering's name. Handbags and wallets both land here."
         },
         {
+          "id": "fanny-packs",
+          "label": "Fanny packs",
+          "added": true,
+          "aliases": [
+            "Fanny pack",
+            "Belt bag",
+            "Bum bag"
+          ],
+          "note": "Not in Whering. 'Bum bag' is the UK word."
+        },
+        {
           "id": "evening-bags",
           "label": "Evening bags",
           "added": true,
@@ -666,6 +677,7 @@
     "alice band": "headband",
     "hair slide": "barrette",
     "bobble hat": "beanie",
-    "daily bags": "everyday bags"
+    "daily bags": "everyday bags",
+    "bum bag": "fanny pack"
   }
 }
