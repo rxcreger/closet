@@ -44,16 +44,26 @@ Generated from `data/categories.json` by `tools/categories/render.js`. Edit the 
 | Activewear | |  |  |
 | Other bottoms | |  |  |
 
-## Dresses & jumpsuits (Whering: Full body)
+## Dresses (Whering: Full body)
+
+Whering has Full body with Dress, Suits, Workwear, Jumpsuits, Bodies, Activewear and Robes under it. Becca split Dresses and Jumpsuits into separate categories and dropped Suits, Workwear, Activewear and Robes. Mini/Midi/Maxi are my suggestion (Whering just has "Dress").
 
 | Subcategory | Type | Whering name | Notes |
 |---|---|---|---|
-| Dresses | | Dress |  |
-| Jumpsuits & rompers | | Jumpsuits |  |
-| Suits | |  |  |
-| Workwear | |  |  |
-| Activewear | |  |  |
-| Robes & pajamas | | Robes |  |
+| Mini dresses | | _(not in screenshots)_ | added |
+| Midi dresses | | _(not in screenshots)_ | added |
+| Maxi dresses | | _(not in screenshots)_ | added |
+| Other dresses | | Dress |  |
+
+## Jumpsuits
+
+Own category (new id; existing jumpsuits move here from dresses). Rompers and overalls are my suggestion.
+
+| Subcategory | Type | Whering name | Notes |
+|---|---|---|---|
+| Jumpsuits | |  |  |
+| Rompers | | _(not in screenshots)_ | added |
+| Overalls | | _(not in screenshots)_ | added |
 
 ## Outerwear
 
@@ -134,7 +144,6 @@ Generated from `data/categories.json` by `tools/categories/render.js`. Edit the 
 | knickers | underwear |
 | pyjamas | pajamas |
 | nightwear | sleepwear |
-| dressing gown | robe |
 | swimming costume | swimsuit |
 | beachwear | cover-ups |
 | braces | suspenders |

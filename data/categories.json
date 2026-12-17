@@ -292,73 +292,76 @@
     },
     {
       "id": "dresses",
-      "label": "Dresses & jumpsuits",
+      "label": "Dresses",
       "whering": "Full body",
       "subcategories": [
         {
-          "id": "dresses",
-          "label": "Dresses",
+          "id": "mini",
+          "label": "Mini dresses",
+          "added": true,
+          "aliases": [
+            "Mini dress"
+          ]
+        },
+        {
+          "id": "midi",
+          "label": "Midi dresses",
+          "added": true,
+          "aliases": [
+            "Midi dress"
+          ]
+        },
+        {
+          "id": "maxi",
+          "label": "Maxi dresses",
+          "added": true,
+          "aliases": [
+            "Maxi dress",
+            "Kaftan"
+          ]
+        },
+        {
+          "id": "other",
+          "label": "Other dresses",
           "whering": "Dress",
           "aliases": [
             "Dress",
-            "Mini dress",
-            "Midi dress",
-            "Maxi dress",
-            "Kaftan",
             "Slip dress"
           ]
-        },
+        }
+      ],
+      "note": "Whering has Full body with Dress, Suits, Workwear, Jumpsuits, Bodies, Activewear and Robes under it. Becca split Dresses and Jumpsuits into separate categories and dropped Suits, Workwear, Activewear and Robes. Mini/Midi/Maxi are my suggestion (Whering just has \"Dress\")."
+    },
+    {
+      "id": "jumpsuits",
+      "label": "Jumpsuits",
+      "whering": "Jumpsuits",
+      "note": "Own category (new id; existing jumpsuits move here from dresses). Rompers and overalls are my suggestion.",
+      "subcategories": [
         {
-          "id": "jumpsuits-rompers",
-          "label": "Jumpsuits & rompers",
+          "id": "jumpsuits",
+          "label": "Jumpsuits",
           "whering": "Jumpsuits",
           "aliases": [
-            "Jumpsuit",
-            "Playsuit",
+            "Jumpsuit"
+          ]
+        },
+        {
+          "id": "rompers",
+          "label": "Rompers",
+          "added": true,
+          "aliases": [
             "Romper",
+            "Playsuit"
+          ]
+        },
+        {
+          "id": "overalls",
+          "label": "Overalls",
+          "added": true,
+          "aliases": [
             "Overalls",
             "Dungarees"
-          ]
-        },
-        {
-          "id": "suits",
-          "label": "Suits",
-          "whering": "Suits",
-          "aliases": [
-            "Suit",
-            "Two-piece set",
-            "Co-ord"
-          ]
-        },
-        {
-          "id": "workwear",
-          "label": "Workwear",
-          "whering": "Workwear",
-          "aliases": [
-            "Scrubs",
-            "Uniform"
-          ]
-        },
-        {
-          "id": "activewear",
-          "label": "Activewear",
-          "whering": "Activewear",
-          "aliases": [
-            "Unitard",
-            "Catsuit"
-          ]
-        },
-        {
-          "id": "robes",
-          "label": "Robes & pajamas",
-          "whering": "Robes",
-          "aliases": [
-            "Robe",
-            "Dressing gown",
-            "Pajamas",
-            "Pyjamas",
-            "Nightie",
-            "Nightdress"
           ]
         }
       ]
@@ -694,7 +697,6 @@
     "knickers": "underwear",
     "pyjamas": "pajamas",
     "nightwear": "sleepwear",
-    "dressing gown": "robe",
     "swimming costume": "swimsuit",
     "beachwear": "cover-ups",
     "braces": "suspenders",
