@@ -18,7 +18,7 @@ IMG, INDEX, SW = (os.path.join(ROOT, p) for p in ('img', 'index.html', 'sw.js'))
 OUT = os.environ.get('GHOST_OUT', os.path.join(ROOT, 'tools', 'ghost-mannequin', 'out'))
 API = 'https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent'
 # Newest first; the first one the API accepts is used. Override with --model.
-MODELS = ['gemini-nano-banana-2.1', 'gemini-3.1-flash-image', 'gemini-3-pro-image', 'gemini-2.5-flash-image']
+MODELS = ['gemini-nano-banana-3', 'gemini-nano-banana-2.1', 'gemini-3.1-flash-image', 'gemini-3-pro-image', 'gemini-2.5-flash-image']
 LIGHT = {'white', 'cream', 'ivory', 'beige', 'light grey', 'light gray', 'silver', 'nude', 'off white'}
 WHITE, GREEN, MAGENTA = (255, 255, 255), (0, 200, 80), (230, 0, 160)
 
