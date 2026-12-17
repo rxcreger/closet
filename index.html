@@ -214,12 +214,51 @@ $('opts').addEventListener('click', e => {
   $('opts').querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', o === b));
   if (g !== cur.g) {
     cur.g = g; cur.h = hay(cur);
-    CATS[cur.id] = g;
-    try { localStorage.setItem('wd-cats', JSON.stringify(CATS)); } catch (er) {}
+    CATS[cur.id] = g; PENDING[cur.id] = g; saveCats();
     fillRows(cur); render();
+    pushCat(cur.id);
   }
   setTimeout(closeSheet, 120);
 });
+/* ---- sync category changes to every device through /api/categories (Supabase) ---- */
+let PENDING = {};
+try { PENDING = JSON.parse(localStorage.getItem('wd-cats-pending')) || {}; } catch (e) {}
+function saveCats() { try { localStorage.setItem('wd-cats', JSON.stringify(CATS)); localStorage.setItem('wd-cats-pending', JSON.stringify(PENDING)); } catch (e) {} }
+let syncOff = false;
+function editKey(ask) {
+  let k = null; try { k = localStorage.getItem('wd-edit-key'); } catch (e) {}
+  if (k || !ask) return k;
+  try { if (sessionStorage.getItem('wd-edit-skip')) return null; } catch (e) {}
+  k = (prompt('To save category changes on all your devices, enter your Closet edit key. Leave it empty to keep changes on this device for now.') || '').trim();
+  if (k) { try { localStorage.setItem('wd-edit-key', k); } catch (e) {} } else { try { sessionStorage.setItem('wd-edit-skip', '1'); } catch (e) {} }
+  return k || null;
+}
+function pushCat(id, ask = true) {
+  if (syncOff || !(id in PENDING)) return Promise.resolve();
+  const key = editKey(ask); if (!key) return Promise.resolve();
+  const g = PENDING[id];
+  return fetch('/api/categories', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ id, category: g }) })
+    .then(r => {
+      if (r.ok) { if (PENDING[id] === g) { delete PENDING[id]; saveCats(); } return; }
+      if (r.status === 401) { try { localStorage.removeItem('wd-edit-key'); } catch (e) {} alert('That edit key didn’t match. Your change is saved on this device; enter the key again next time to save it everywhere.'); }
+      if (r.status === 503 || r.status === 404) syncOff = true;
+    }).catch(() => {});
+}
+function pullCats() {
+  if (syncOff) return;
+  fetch('/api/categories', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+    const remote = j.categories || {};
+    let changed = false;
+    ITEMS.forEach(i => {
+      const g = remote[i.id];
+      if (!g || !LABEL[g] || g === 'all' || i.id in PENDING || i.g === g) return;
+      i.g = g; i.h = hay(i); CATS[i.id] = g; changed = true;
+    });
+    if (changed) { saveCats(); render(); if (cur && !$('detail').hidden) fillRows(cur); }
+  }).catch(s => { if (s === 503 || s === 404) syncOff = true; });
+}
+Promise.all(Object.keys(PENDING).map(id => pushCat(id, false))).then(pullCats);
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullCats(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { e.stopImmediatePropagation(); closeSheet(); } }, true);
 
 render(); route();
