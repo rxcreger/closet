@@ -64,6 +64,7 @@ Own category (new id; existing jumpsuits move here from dresses). Rompers and ov
 | Jumpsuits | |  |  |
 | Rompers | | _(not in screenshots)_ | added |
 | Overalls | | _(not in screenshots)_ | added |
+| Matching sets | | _(not in screenshots)_ | added. Top and bottom (or skirt) sold or worn as a set. |
 
 ## Outerwear
 

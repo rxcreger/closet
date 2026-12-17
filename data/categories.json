@@ -363,6 +363,18 @@
             "Overalls",
             "Dungarees"
           ]
+        },
+        {
+          "id": "matching-sets",
+          "label": "Matching sets",
+          "added": true,
+          "aliases": [
+            "Matching set",
+            "Co-ord",
+            "Two-piece set",
+            "Set"
+          ],
+          "note": "Top and bottom (or skirt) sold or worn as a set."
         }
       ]
     },
