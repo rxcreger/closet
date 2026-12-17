@@ -8,7 +8,7 @@
 //   CLOSET_EDIT_KEY            a long passphrase you type once per device to allow edits
 const crypto = require('node:crypto');
 
-const CATEGORIES = ['tops', 'bottoms', 'dresses', 'outerwear', 'shoes', 'bags', 'accessories', 'swimwear', 'other'];
+const CATEGORIES = ['tops', 'bottoms', 'dresses', 'jumpsuits', 'outerwear', 'shoes', 'bags', 'accessories', 'swimwear', 'other'];
 
 function keyMatches(header, key) {
   const given = String(header || '').replace(/^Bearer\s+/i, '');
