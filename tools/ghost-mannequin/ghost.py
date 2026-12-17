@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Turn Closet item photos into ghost mannequin cutouts with Nano Banana (Gemini).
+
+  python3 tools/ghost-mannequin/ghost.py edit w0 w5      # make previews, changes nothing in img/
+  python3 tools/ghost-mannequin/ghost.py apply w0        # swap the approved cutout into the site
+  python3 tools/ghost-mannequin/ghost.py list            # photo items not yet cut out
+
+The Gemini key comes from GEMINI_API_KEY, or from a network secret on
+generativelanguage.googleapis.com (header x-goog-api-key), which the
+cloud proxy adds to each request. Needs Pillow only.
+"""
+import argparse, base64, io, json, os, re, shutil, sys, urllib.error, urllib.request
+from collections import deque
+from PIL import Image, ImageChops, ImageFilter
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+IMG, INDEX, SW = (os.path.join(ROOT, p) for p in ('img', 'index.html', 'sw.js'))
+OUT = os.environ.get('GHOST_OUT', os.path.join(ROOT, 'tools', 'ghost-mannequin', 'out'))
+API = 'https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent'
+# Newest first; the first one the API accepts is used. Override with --model.
+MODELS = ['gemini-nano-banana-2.1', 'gemini-3.1-flash-image', 'gemini-3-pro-image', 'gemini-2.5-flash-image']
+LIGHT = {'white', 'cream', 'ivory', 'beige', 'light grey', 'light gray', 'silver', 'nude', 'off white'}
+WHITE, GREEN, MAGENTA = (255, 255, 255), (0, 200, 80), (230, 0, 160)
+
+PROMPT = """Edit this product photo into a professional e-commerce "ghost mannequin" (invisible mannequin) image of the {name}.
+- Remove the person, mannequin, hanger, hands, hair and any other items completely. Show only this one garment.
+- Keep the garment's natural 3D worn shape, as if worn by an invisible body: filled out, symmetrical, front view.
+- Where there are openings (neckline, collar, waistband, sleeves, leg openings), show the inside back of the garment, so it looks hollow, not flat.
+- Keep the exact color, fabric texture, print, stitching, buttons, hardware and logos. Do not restyle, recolor or add details.
+- Fill in any part of the garment that was hidden by arms, hair or bags so it looks complete and natural.
+- Background: one flat, solid {bg_name} ({bg_hex}) from edge to edge. No shadow, no gradient, no floor, no props, no text.
+- Center the whole garment with nothing cut off at the edges."""
+
+
+def items():
+    src = open(INDEX, encoding='utf-8').read()
+    return {m.group(1): json.loads(m.group(0)) for m in re.finditer(r'\{"id":"(w\d+)"[^{}]*\}', src)}
+
+
+def pick_background(colors):
+    """White, unless the garment is light: then a chroma colour it doesn't contain."""
+    cs = [c.lower() for c in colors]
+    if not cs or cs[0] not in LIGHT:
+        return WHITE, 'pure white'
+    if any('green' in c or 'olive' in c or 'khaki' in c for c in cs):
+        return MAGENTA, 'flat magenta'
+    return GREEN, 'flat chroma-key green'
+
+
+def call_gemini(png, prompt, models):
+    body = json.dumps({
+        'contents': [{'parts': [{'text': prompt},
+                                {'inline_data': {'mime_type': 'image/png', 'data': base64.b64encode(png).decode()}}]}],
+        'generationConfig': {'responseModalities': ['TEXT', 'IMAGE']},
+    }).encode()
+    headers = {'Content-Type': 'application/json'}
+    if os.environ.get('GEMINI_API_KEY'):
+        headers['x-goog-api-key'] = os.environ['GEMINI_API_KEY']
+    last = None
+    for model in models:
+        req = urllib.request.Request(API.format(model), body, headers)
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data = json.load(r)
+        except urllib.error.HTTPError as e:
+            last = f'{model}: HTTP {e.code} {e.read()[:300].decode(errors="replace")}'
+            if e.code == 404 or (e.code == 400 and 'not found' in last.lower()):
+                continue  # model id not offered; try the next one
+            raise SystemExit(last)
+        for cand in data.get('candidates', []):
+            for part in cand.get('content', {}).get('parts', []):
+                blob = part.get('inline_data') or part.get('inlineData')
+                if blob:
+                    return model, base64.b64decode(blob['data'])
+        last = f'{model}: no image returned: {json.dumps(data)[:300]}'
+        raise SystemExit(last)
+    raise SystemExit(f'No model worked. Last error: {last}')
+
+
+def knock_out(im, bg, tol=38):
+    """Make the flat background transparent: flood-fill from the edges, so white
+    or grey inside the garment (like the inner neckline) stays."""
+    im = im.convert('RGB')
+    w, h = im.size
+    r, g, b = ImageChops.difference(im, Image.new('RGB', im.size, bg)).split()
+    near = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v <= tol else 0)  # max channel gap
+    px, seen = near.load(), bytearray(w * h)
+    q = deque((x, y) for x in range(w) for y in (0, h - 1))
+    q.extend((x, y) for y in range(h) for x in (0, w - 1))
+    while q:
+        x, y = q.popleft()
+        i = y * w + x
+        if seen[i] or not px[x, y]:
+            continue
+        seen[i] = 1
+        if x > 0: q.append((x - 1, y))
+        if x < w - 1: q.append((x + 1, y))
+        if y > 0: q.append((x, y - 1))
+        if y < h - 1: q.append((x, y + 1))
+    alpha = Image.frombytes('L', (w, h), bytes(0 if s else 255 for s in seen))
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))  # soft, halo-free edge
+    out = im.convert('RGBA')
+    out.putalpha(alpha)
+    box = alpha.point(lambda v: 255 if v > 8 else 0).getbbox()
+    return out.crop(box) if box else out
+
+
+def compare(before, after, name):
+    """Before and after side by side on the site's card colour."""
+    H = 900
+    def fit(im):
+        im = im.copy(); im.thumbnail((H, H)); return im
+    b, a = fit(before.convert('RGB')), fit(after)
+    pad = 24
+    cw = max(b.width, a.width) + 2 * pad
+    sheet = Image.new('RGB', (cw * 2, H + 2 * pad), (244, 242, 239))
+    sheet.paste(b, ((cw - b.width) // 2, (H + 2 * pad - b.height) // 2))
+    sheet.paste(a, (cw + (cw - a.width) // 2, (H + 2 * pad - a.height) // 2), a)
+    return sheet
+
+
+def cmd_edit(args):
+    data = items()
+    os.makedirs(OUT, exist_ok=True)
+    models = [args.model] if args.model else MODELS
+    for iid in args.ids:
+        it = data.get(iid) or sys.exit(f'{iid}: not in index.html')
+        src = Image.open(os.path.join(IMG, f'{iid}.webp')).convert('RGB')
+        bg, bg_name = pick_background(it.get('c') or [])
+        buf = io.BytesIO(); src.save(buf, 'PNG')
+        prompt = PROMPT.format(name=it.get('n', 'garment').lower(), bg_name=bg_name, bg_hex='#%02X%02X%02X' % bg)
+        model, raw = call_gemini(buf.getvalue(), prompt, models)
+        open(os.path.join(OUT, f'{iid}.raw.png'), 'wb').write(raw)
+        cut = knock_out(Image.open(io.BytesIO(raw)), bg)
+        cut.save(os.path.join(OUT, f'{iid}.webp'), 'WEBP', quality=90, method=6)
+        compare(src, cut, it.get('n')).save(os.path.join(OUT, f'{iid}.compare.jpg'), quality=88)
+        print(f'{iid} ({it.get("n")}): {model} -> {OUT}/{iid}.compare.jpg')
+
+
+def cmd_apply(args):
+    src = open(INDEX, encoding='utf-8').read()
+    for iid in args.ids:
+        new = os.path.join(OUT, f'{iid}.webp')
+        os.path.exists(new) or sys.exit(f'{iid}: run edit first ({new} missing)')
+        m = re.search(r'\{"id":"%s"[^{}]*\}' % iid, src)
+        it = json.loads(m.group(0))
+        it['p'], it['v'] = 0, int(it.get('v') or 2) + 1  # cutouts are contained, never cropped
+        src = src[:m.start()] + json.dumps(it, ensure_ascii=False, separators=(',', ':')) + src[m.end():]
+        shutil.copyfile(new, os.path.join(IMG, f'{iid}.webp'))
+        print(f'{iid}: applied (v{it["v"]})')
+    open(INDEX, 'w', encoding='utf-8').write(src)
+    sw = open(SW, encoding='utf-8').read()
+    sw = re.sub(r"wardrobe-v(\d+)", lambda m: f'wardrobe-v{int(m.group(1)) + 1}', sw, count=1)
+    open(SW, 'w', encoding='utf-8').write(sw)
+
+
+def cmd_list(_):
+    for iid, it in items().items():
+        if it.get('p') == 1:
+            print(iid, it.get('n'), '/'.join(it.get('c') or []))
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    e = sub.add_parser('edit'); e.add_argument('ids', nargs='+'); e.add_argument('--model'); e.set_defaults(f=cmd_edit)
+    a = sub.add_parser('apply'); a.add_argument('ids', nargs='+'); a.set_defaults(f=cmd_apply)
+    sub.add_parser('list').set_defaults(f=cmd_list)
+    args = ap.parse_args(); args.f(args)
