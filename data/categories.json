@@ -36,18 +36,24 @@
         },
         {
           "id": "tops",
-          "label": "Tanks, camis & fashion tops",
+          "label": "Tanks & camis",
           "whering": "Tops",
           "aliases": [
-            "Top",
             "Tank top",
             "Camisole",
-            "Corset top",
-            "Crop top",
-            "Halter neck",
-            "Tube top",
-            "Vest"
+            "Cami",
+            "Vest",
+            "Halter neck"
           ]
+        },
+        {
+          "id": "crop-tops",
+          "label": "Crop tops",
+          "added": true,
+          "aliases": [
+            "Crop top"
+          ],
+          "note": "Not in Whering."
         },
         {
           "id": "bodysuits",
@@ -97,9 +103,12 @@
           "whering": "Other tops",
           "aliases": [
             "Bralette",
-            "Bra"
+            "Bra",
+            "Corset top",
+            "Tube top",
+            "Top"
           ],
-          "note": "Bralettes go here since there is no underwear category."
+          "note": "Bralettes, corset tops and tube tops go here, and so do plain \"Top\" items until reviewed."
         }
       ]
     },

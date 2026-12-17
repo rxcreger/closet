@@ -12,12 +12,13 @@ Generated from `data/categories.json` by `tools/categories/render.js`. Edit the 
 |---|---|---|---|
 | Shirts & blouses | | Shirts |  |
 | T-shirts | |  |  |
-| Tanks, camis & fashion tops | | Tops |  |
+| Tanks & camis | | Tops |  |
+| Crop tops | | _(not in screenshots)_ | added. Not in Whering. |
 | Bodysuits | | Bodies | Whering files these under Full body; US stores file them under Tops. |
 | Sweaters & cardigans | | Jumpers & Cardigans |  |
 | Hoodies & sweatshirts | | Hoodies & Sweatshirts |  |
 | Activewear | |  |  |
-| Other tops | |  | Bralettes go here since there is no underwear category. |
+| Other tops | |  | Bralettes, corset tops and tube tops go here, and so do plain "Top" items until reviewed. |
 
 ## Bottoms
 
