@@ -94,7 +94,12 @@
         {
           "id": "other",
           "label": "Other tops",
-          "whering": "Other tops"
+          "whering": "Other tops",
+          "aliases": [
+            "Bralette",
+            "Bra"
+          ],
+          "note": "Bralettes go here since there is no underwear category."
         }
       ]
     },
@@ -327,11 +332,15 @@
         },
         {
           "id": "robes",
-          "label": "Robes",
+          "label": "Robes & pajamas",
           "whering": "Robes",
           "aliases": [
             "Robe",
-            "Dressing gown"
+            "Dressing gown",
+            "Pajamas",
+            "Pyjamas",
+            "Nightie",
+            "Nightdress"
           ]
         }
       ]
@@ -377,55 +386,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "intimates",
-      "label": "Underwear & sleepwear",
-      "whering": "Underwear & Nightwear",
-      "proposed": true,
-      "subcategories": [
-        {
-          "id": "bras",
-          "label": "Bras & bralettes",
-          "whering": null,
-          "aliases": [
-            "Bra",
-            "Bralette"
-          ]
-        },
-        {
-          "id": "underwear",
-          "label": "Underwear",
-          "whering": null,
-          "aliases": [
-            "Knickers",
-            "Pants (underwear)",
-            "Briefs",
-            "Thong"
-          ]
-        },
-        {
-          "id": "shapewear",
-          "label": "Shapewear & slips",
-          "whering": null,
-          "aliases": [
-            "Shapewear",
-            "Slip"
-          ]
-        },
-        {
-          "id": "sleepwear",
-          "label": "Pajamas & loungewear",
-          "whering": null,
-          "aliases": [
-            "Pyjamas",
-            "Pajamas",
-            "Nightie",
-            "Nightdress"
-          ]
-        }
-      ],
-      "note": "Whering's subcategories for this one weren't in the screenshots, so these are my guesses."
     },
     {
       "id": "shoes",

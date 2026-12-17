@@ -17,7 +17,7 @@ Generated from `data/categories.json` by `tools/categories/render.js`. Edit the 
 | Sweaters & cardigans | | Jumpers & Cardigans |  |
 | Hoodies & sweatshirts | | Hoodies & Sweatshirts |  |
 | Activewear | |  |  |
-| Other tops | |  |  |
+| Other tops | |  | Bralettes go here since there is no underwear category. |
 
 ## Bottoms
 
@@ -51,7 +51,7 @@ Generated from `data/categories.json` by `tools/categories/render.js`. Edit the 
 | Suits | |  |  |
 | Workwear | |  |  |
 | Activewear | |  |  |
-| Robes | |  |  |
+| Robes & pajamas | | Robes |  |
 
 ## Outerwear
 
@@ -60,17 +60,6 @@ Generated from `data/categories.json` by `tools/categories/render.js`. Edit the 
 | Coats | |  |  |
 | Jackets | |  |  |
 | Capes & ponchos | | Capes |  |
-
-## Underwear & sleepwear (Whering: Underwear & Nightwear) (proposed)
-
-Whering's subcategories for this one weren't in the screenshots, so these are my guesses.
-
-| Subcategory | Type | Whering name | Notes |
-|---|---|---|---|
-| Bras & bralettes | | _(not in screenshots)_ |  |
-| Underwear | | _(not in screenshots)_ |  |
-| Shapewear & slips | | _(not in screenshots)_ |  |
-| Pajamas & loungewear | | _(not in screenshots)_ |  |
 
 ## Shoes (Whering: Footwear)
 
