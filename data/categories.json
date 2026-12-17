@@ -42,7 +42,6 @@
             "Tank top",
             "Camisole",
             "Cami",
-            "Vest",
             "Halter neck"
           ]
         },
@@ -113,6 +112,18 @@
           "added": true,
           "aliases": [
             "Kimono"
+          ],
+          "note": "Not in Whering."
+        },
+        {
+          "id": "vests",
+          "label": "Vests",
+          "added": true,
+          "aliases": [
+            "Vest",
+            "Waistcoat",
+            "Gilet",
+            "Sweater vest"
           ],
           "note": "Not in Whering."
         },
@@ -674,8 +685,6 @@
     "jumper": "sweater",
     "jumpers": "sweaters",
     "polo neck": "turtleneck",
-    "vest": "tank top",
-    "waistcoat": "vest",
     "gilet": "vest",
     "playsuit": "romper",
     "dungarees": "overalls",

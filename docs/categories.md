@@ -20,6 +20,7 @@ Generated from `data/categories.json` by `tools/categories/render.js`. Edit the 
 | Hoodies & sweatshirts | | Hoodies & Sweatshirts |  |
 | Activewear | |  |  |
 | Kimonos | | _(not in screenshots)_ | added. Not in Whering. |
+| Vests | | _(not in screenshots)_ | added. Not in Whering. |
 | Other tops | |  | Bralettes and tube tops go here, and so do plain "Top" items until reviewed. |
 
 ## Bottoms
@@ -126,8 +127,6 @@ Own category (new id; existing jumpsuits move here from dresses). Rompers and ov
 | jumper | sweater |
 | jumpers | sweaters |
 | polo neck | turtleneck |
-| vest | tank top |
-| waistcoat | vest |
 | gilet | vest |
 | playsuit | romper |
 | dungarees | overalls |
