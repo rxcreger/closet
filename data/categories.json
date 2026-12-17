@@ -56,6 +56,16 @@
           "note": "Not in Whering."
         },
         {
+          "id": "corset-tops",
+          "label": "Corset tops",
+          "added": true,
+          "aliases": [
+            "Corset top",
+            "Bustier"
+          ],
+          "note": "Not in Whering."
+        },
+        {
           "id": "bodysuits",
           "label": "Bodysuits",
           "whering": "Bodies",
@@ -104,11 +114,10 @@
           "aliases": [
             "Bralette",
             "Bra",
-            "Corset top",
             "Tube top",
             "Top"
           ],
-          "note": "Bralettes, corset tops and tube tops go here, and so do plain \"Top\" items until reviewed."
+          "note": "Bralettes and tube tops go here, and so do plain \"Top\" items until reviewed."
         }
       ]
     },
