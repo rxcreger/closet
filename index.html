@@ -32,6 +32,10 @@ button{font:inherit;color:inherit}
 header{padding:12px 16px 12px}
 .topnav{display:flex;align-items:center;gap:10px;height:56px;margin:-12px 0 0}
 .avatar{flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--photo);box-shadow:inset 0 0 0 1px var(--line);outline:1px solid var(--line);outline-offset:-1px}
+.avbtn{position:relative;flex:none;display:block;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
+.avbtn::before{content:"";position:absolute;inset:-4px}
+.owner .avbtn::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--sec);box-shadow:0 0 0 2px var(--page)}
+html:not(.owner) .owner-only{display:none!important}
 .greet{flex:1;display:flex;flex-direction:column}
 .greet .hi{font-size:12px;line-height:16px;color:var(--ink2)}
 .greet .who{font-size:14px;line-height:20px;font-weight:500;color:var(--ink)}
@@ -63,7 +67,7 @@ h1{font:400 34px/1.1 var(--serif);letter-spacing:-.01em;margin:8px 0 2px}
 <div class="app">
 <header>
 <div class="topnav">
-<img class="avatar" src="icons/avatar.jpg" alt="" width="36" height="36" decoding="async">
+<button type="button" class="avbtn" id="me" aria-haspopup="dialog" aria-label="Sign in to edit"><img class="avatar" src="icons/avatar.jpg" alt="" width="36" height="36" decoding="async"></button>
 <div class="greet"><span class="who" id="hi">Hello, Becca</span></div>
 <div class="wxwrap"><button type="button" class="wx" id="wx" aria-label="Show local weather" aria-expanded="false" aria-controls="wxpop"><span id="wxi"></span><span id="wxt">Weather</span></button>
 <div class="wxpop" id="wxpop" role="dialog" aria-label="Today's forecast" hidden><b id="wxbig"></b><p id="wxcond"></p><p id="wxrange"></p><p id="wxrain"></p><p class="tiny" id="wxnote"></p></div></div>
@@ -149,6 +153,12 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .bsheet{display:flex;flex-direction:column;max-height:min(86dvh,760px)}
 .bsheet[hidden]{display:none}
 .bsheet .cp-find{margin-top:0}
+.asheet .cp-find{margin:4px 16px 0}
+.anote{margin:0 20px 12px;text-align:center;font-size:14px;line-height:20px;color:var(--ink2)}
+.aerr{min-height:20px;margin:6px 20px 0;font-size:14px;line-height:20px;color:light-dark(#B3261E,#F2B8B5)}
+.afoot{padding:8px 16px 0}
+.afoot .cp-apply[disabled]{opacity:.6;cursor:default}
+.aout{width:100%;height:52px;border:1px solid var(--strong);border-radius:8px;background:none;color:var(--ink);font:600 16px var(--sans);cursor:pointer}
 .bopts{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .opt.none-opt{color:var(--ink2)}
 .opt.add-opt{color:var(--pri)}
@@ -169,6 +179,15 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="sheet bsheet" id="bsheet" role="dialog" aria-modal="true" aria-labelledby="bsht" hidden><div class="grab" aria-hidden="true"></div><h3 id="bsht">Brand</h3>
 <label class="cp-find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="bq" type="search" placeholder="Search or add a brand" aria-label="Search or add a brand" autocomplete="off" enterkeyhint="done"></label>
 <div class="bopts" id="bopts"></div></div>
+<div class="sbg" id="asbg" hidden></div>
+<div class="sheet asheet" id="asheet" role="dialog" aria-modal="true" aria-labelledby="asht" hidden><div class="grab" aria-hidden="true"></div><h3 id="asht">Sign in to edit</h3>
+<form id="ain" novalidate><p class="anote">Anyone can browse this closet. Sign in with your edit key to change categories, colors and brands.</p>
+<input type="text" name="username" autocomplete="username" value="Becca" hidden>
+<label class="cp-find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input id="akey" type="password" name="password" placeholder="Edit key" aria-label="Edit key" autocomplete="current-password" enterkeyhint="go"></label>
+<p class="aerr" id="aerr" role="alert"></p>
+<div class="afoot"><button type="submit" class="cp-apply" id="ago">Sign in</button></div></form>
+<div id="aon" hidden><p class="anote" id="anote"></p><div class="afoot"><button type="button" class="aout" id="aoff">Sign out</button></div></div>
+</div>
 <div class="sbg" id="csbg" hidden></div>
 <div class="sheet csheet" id="csheet" role="dialog" aria-modal="true" aria-labelledby="csht" hidden>
 <div class="grab" aria-hidden="true"></div>
@@ -201,6 +220,11 @@ ITEMS.forEach(i => { i.c = Array.isArray(COLS[i.id]) ? COLS[i.id].map(String) : 
 let BRS = {};
 try { BRS = JSON.parse(localStorage.getItem('wd-brands')) || {}; } catch (e) {}
 ITEMS.forEach(i => { i.b = typeof BRS[i.id] === 'string' ? BRS[i.id] : (i.b || ''); });
+// Owner sign-in: everyone can browse; the edit controls show only after Becca signs in with the edit key.
+// The server checks the key on every write, so hiding the controls is for looks, not for security.
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+let owner = !!store.get('wd-edit-key');
+document.documentElement.classList.toggle('owner', owner);
 let CATS = {};
 try { CATS = JSON.parse(localStorage.getItem('wd-cats')) || {}; } catch (e) {}
 ITEMS.forEach(i => { if (LABEL[CATS[i.id]] && CATS[i.id] !== 'all') i.g = CATS[i.id]; i.h = hay(i); });
@@ -222,6 +246,12 @@ const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke
 const catText = i => LABEL[i.g] + (i.g === 'other' || i.n === 'Uncategorized' ? '' : ' › ' + i.n);
 function fillRows(i) {
   $('dn').textContent = LABEL[i.g];
+  if (!owner) {
+    // Visitors: read-only, and rows with nothing in them are left out
+    const show = (k, v) => v ? row(k, v) : '';
+    $('drows').innerHTML = row('Category', esc(catText(i))) + show('Colors', chips(i.c, true)) + show('Tags', chips(i.t)) + show('Brand', i.b && esc(i.b));
+    return;
+  }
   $('drows').innerHTML = `<div class="row pick"><dt id="catk">Category</dt><dd><button type="button" class="catbtn" id="catbtn" aria-haspopup="dialog" aria-labelledby="catk catv"><span id="catv">${esc(catText(i))}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="colk">Colors</dt><dd><button type="button" class="catbtn" id="colbtn" aria-haspopup="dialog" aria-labelledby="colk colv"><span id="colv" class="colv">${i.c.length ? chips(i.c, true) : '<span class="add">Add colors</span>'}</span>${CHEV}</button></dd></div>` + row('Tags', chips(i.t)) + `<div class="row pick"><dt id="brk">Brand</dt><dd><button type="button" class="catbtn" id="brbtn" aria-haspopup="dialog" aria-labelledby="brk brv"><span id="brv"${i.b ? '' : ' class="brnone"'}>${esc(i.b || 'Add brand')}</span>${CHEV}</button></dd></div>` + row('Size') + row('Condition') + row('Price');
 }
 function route() {
@@ -241,7 +271,7 @@ const CHECK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const CAT_IDS = Object.keys(LABEL).filter(k => k !== 'all' && k !== 'other'); // Uncategorized is a state, not a choice
 let closing = 0;
 function openSheet() {
-  if (!cur) return;
+  if (!cur || !owner) return;
   clearTimeout(closing);
   $('opts').innerHTML = CAT_IDS.map(g => `<button type="button" class="opt" data-g="${g}" aria-pressed="${g === cur.g}"><span>${LABEL[g]}</span>${CHECK}</button>`).join('');
   sheet.hidden = sbg.hidden = false;
@@ -275,13 +305,13 @@ let PENDING = {};
 try { PENDING = JSON.parse(localStorage.getItem('wd-cats-pending')) || {}; } catch (e) {}
 function saveCats() { try { localStorage.setItem('wd-cats', JSON.stringify(CATS)); localStorage.setItem('wd-cats-pending', JSON.stringify(PENDING)); } catch (e) {} }
 let syncOff = false;
-function editKey(ask) {
-  let k = null; try { k = localStorage.getItem('wd-edit-key'); } catch (e) {}
-  if (k || !ask) return k;
-  try { if (sessionStorage.getItem('wd-edit-skip')) return null; } catch (e) {}
-  k = (prompt('To save your changes on all your devices, enter your Closet edit key. Leave it empty to keep changes on this device for now.') || '').trim();
-  if (k) { try { localStorage.setItem('wd-edit-key', k); } catch (e) {} } else { try { sessionStorage.setItem('wd-edit-skip', '1'); } catch (e) {} }
-  return k || null;
+function editKey() { return owner ? store.get('wd-edit-key') : null; }
+// The server turned the stored key down (it was changed in Vercel): sign out so Becca can sign in with the new one.
+let keyRejected = false;
+function rejectKey() {
+  if (keyRejected) return; keyRejected = true;
+  setOwner(false);
+  alert('Your edit key has changed, so you\u2019ve been signed out. Your changes are saved on this device; sign in again to save them everywhere.');
 }
 function pushCat(id, ask = true) {
   if (syncOff || !(id in PENDING)) return Promise.resolve();
@@ -290,7 +320,7 @@ function pushCat(id, ask = true) {
   return fetch('/api/categories', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ id, category: g }) })
     .then(r => {
       if (r.ok) { if (PENDING[id] === g) { delete PENDING[id]; saveCats(); } return; }
-      if (r.status === 401) { try { localStorage.removeItem('wd-edit-key'); } catch (e) {} alert('That edit key didn’t match. Your change is saved on this device; enter the key again next time to save it everywhere.'); }
+      if (r.status === 401) rejectKey();
       if (r.status === 503 || r.status === 404) syncOff = true;
     }).catch(() => {});
 }
@@ -322,7 +352,7 @@ function cpRender() {
 }
 const cpCount = () => { $('cpApply').textContent = draft.size ? `Apply (${draft.size})` : 'Apply'; };
 function openColors() {
-  if (!cur) return;
+  if (!cur || !owner) return;
   clearTimeout(cclosing);
   draft = new Set(cur.c); $('cpQ').value = ''; cpRender();
   csheet.hidden = csbg.hidden = false;
@@ -374,7 +404,7 @@ function bRender() {
   $('bopts').innerHTML = html;
 }
 function openBrands() {
-  if (!cur) return;
+  if (!cur || !owner) return;
   clearTimeout(bclosing);
   $('bq').value = ''; bRender();
   bsheet.hidden = bsbg.hidden = false;
@@ -418,7 +448,7 @@ function pushBrand(id, ask = true) {
   return fetch('/api/brands', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ id, brand: sent }) })
     .then(r => {
       if (r.ok) { if (BPENDING[id] === sent) { delete BPENDING[id]; saveBrands(); } return; }
-      if (r.status === 401) { try { localStorage.removeItem('wd-edit-key'); } catch (e) {} alert('That edit key didn\u2019t match. Your change is saved on this device; enter the key again next time to save it everywhere.'); }
+      if (r.status === 401) rejectKey();
       if (r.status === 503 || r.status === 404) brandSyncOff = true;
     }).catch(() => {});
 }
@@ -450,7 +480,7 @@ function pushCols(id, ask = true) {
   return fetch('/api/colors', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ id, colors: sent }) })
     .then(r => {
       if (r.ok) { if (CPENDING[id] === sent) { delete CPENDING[id]; saveCols(); } return; }
-      if (r.status === 401) { try { localStorage.removeItem('wd-edit-key'); } catch (e) {} alert('That edit key didn\u2019t match. Your change is saved on this device; enter the key again next time to save it everywhere.'); }
+      if (r.status === 401) rejectKey();
       if (r.status === 503 || r.status === 404) colSyncOff = true;
     }).catch(() => {});
 }
@@ -469,6 +499,57 @@ function pullCols() {
 }
 Promise.all(Object.keys(CPENDING).map(id => pushCols(id, false))).then(pullCols);
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullCols(); });
+
+/* ---- owner sign-in sheet (tap the avatar) ---- */
+const asheet = $('asheet'), asbg = $('asbg');
+let aclosing = 0;
+function setOwner(on, key) {
+  if (on) { store.set('wd-edit-key', key); keyRejected = false; } else { store.set('wd-edit-key', null); store.set('wd-edit-ok', null); }
+  owner = on;
+  document.documentElement.classList.toggle('owner', on);
+  $('me').setAttribute('aria-label', on ? 'Signed in. Account' : 'Sign in to edit');
+  if (!on) { closeSheet(); closeColors(); closeBrands(); }
+  if (cur && !$('detail').hidden) fillRows(cur);
+}
+$('me').setAttribute('aria-label', owner ? 'Signed in. Account' : 'Sign in to edit');
+function openAuth() {
+  clearTimeout(aclosing);
+  $('ain').hidden = owner; $('aon').hidden = !owner;
+  $('asht').textContent = owner ? 'You\u2019re signed in' : 'Sign in to edit';
+  $('anote').textContent = store.get('wd-edit-ok') ? 'You can change categories, colors and brands, and your changes save on every device. Visitors only see the closet.' : 'You can change categories, colors and brands. Until editing is set up on the server, changes stay on this device.';
+  $('akey').value = ''; $('aerr').textContent = '';
+  asheet.hidden = asbg.hidden = false;
+  void asheet.offsetHeight;
+  asheet.classList.add('open'); asbg.classList.add('open');
+  (owner ? $('aoff') : $('akey')).focus({ preventScroll: true });
+}
+function closeAuth() {
+  if (asheet.hidden) return;
+  asheet.classList.remove('open'); asbg.classList.remove('open');
+  aclosing = setTimeout(() => { asheet.hidden = asbg.hidden = true; }, 300);
+  $('me').focus({ preventScroll: true });
+}
+$('me').addEventListener('click', openAuth);
+asbg.addEventListener('click', closeAuth);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !asheet.hidden) { e.stopImmediatePropagation(); closeAuth(); } }, true);
+$('aoff').addEventListener('click', () => { setOwner(false); closeAuth(); });
+$('ain').addEventListener('submit', e => {
+  e.preventDefault();
+  const key = $('akey').value.trim();
+  if (!key) { $('aerr').textContent = 'Enter your edit key.'; return; }
+  $('ago').disabled = true; $('aerr').textContent = '';
+  fetch('/api/auth', { method: 'POST', headers: { Authorization: 'Bearer ' + key } }).then(r => r.status).catch(() => 0).then(st => {
+    $('ago').disabled = false;
+    if (st === 401) { $('aerr').textContent = 'That edit key didn\u2019t match.'; $('akey').select(); return; }
+    // 200: key checked. 503/404/offline: the server can't check it yet, so editing works on this device only.
+    setOwner(true, key); store.set('wd-edit-ok', st === 200 ? '1' : null);
+    if (st === 200) {
+      syncOff = colSyncOff = brandSyncOff = false;
+      Object.keys(PENDING).forEach(id => pushCat(id)); Object.keys(CPENDING).forEach(id => pushCols(id)); Object.keys(BPENDING).forEach(id => pushBrand(id));
+    }
+    closeAuth();
+  });
+});
 
 render(); route();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
