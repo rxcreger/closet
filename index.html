@@ -118,7 +118,6 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="hero"><img id="dimg" alt=""></div>
 <h2 id="dn"></h2>
 <p class="dmeta" id="dm"></p>
-<div class="stats"><div class="stat"><b id="dx"></b><span>Outfits styled</span></div><div class="stat"><b id="dd">—</b><span>Date added</span></div></div>
 <dl class="rows" id="drows"></dl>
 </div>
 </section>
@@ -155,8 +154,6 @@ function route() {
   $('dimg').src = `img/${i.id}.webp?v=2`; $('dimg').className = i.p ? 'full' : ''; $('dimg').alt = i.n;
   $('dn').textContent = i.n;
   $('dm').textContent = LABEL[i.g];
-  $('dx').textContent = i.o || 0;
-  $('dd').textContent = i.a ? new Date(i.a).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
   $('drows').innerHTML = row('Category', esc(LABEL[i.g] + (i.g === 'other' ? '' : ' › ' + i.n))) + row('Colors', chips(i.c, true)) + row('Tags', chips(i.t)) + row('Brand') + row('Size') + row('Condition') + row('Price');
   d.hidden = false; d.scrollTop = 0; document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true });
 }
