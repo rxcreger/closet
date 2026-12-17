@@ -147,6 +147,8 @@ def cmd_edit(args):
         bg, bg_name = pick_background(it.get('c') or [])
         buf = io.BytesIO(); src.save(buf, 'PNG')
         prompt = PROMPT.format(name=it.get('n', 'garment').lower(), bg_name=bg_name, bg_hex='#%02X%02X%02X' % bg)
+        if args.note:
+            prompt += '\n- ' + args.note
         raw_path = os.path.join(OUT, f'{iid}.raw.png')
         if args.reuse and os.path.exists(raw_path):  # redo the cutout without a new Gemini call
             model, raw = 'saved', open(raw_path, 'rb').read()
@@ -186,7 +188,7 @@ def cmd_list(_):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
-    e = sub.add_parser('edit'); e.add_argument('ids', nargs='+'); e.add_argument('--model'); e.add_argument('--reuse', action='store_true', help='reuse out/<id>.raw.png'); e.set_defaults(f=cmd_edit)
+    e = sub.add_parser('edit'); e.add_argument('ids', nargs='+'); e.add_argument('--model'); e.add_argument('--note', help='extra instruction, e.g. "Remove the bralette worn underneath."'); e.add_argument('--reuse', action='store_true', help='reuse out/<id>.raw.png'); e.set_defaults(f=cmd_edit)
     a = sub.add_parser('apply'); a.add_argument('ids', nargs='+'); a.set_defaults(f=cmd_apply)
     sub.add_parser('list').set_defaults(f=cmd_list)
     args = ap.parse_args(); args.f(args)
