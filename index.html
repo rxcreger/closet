@@ -168,6 +168,22 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .afoot{padding:8px 16px 0}
 .afoot .cp-apply[disabled]{opacity:.6;cursor:default}
 .aout{width:100%;height:52px;border:1px solid var(--strong);border-radius:8px;background:none;color:var(--ink);font:600 16px var(--sans);cursor:pointer}
+.more{margin-left:auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--ink);cursor:pointer}
+.more:hover{background:var(--photo)}
+.msheet .opt:disabled{opacity:.4;cursor:default}
+.msheet .opt.danger,.dlg .danger{color:light-dark(#B3261E,#F2766E)}
+.msheet.pop{left:auto;right:max(16px,calc((100vw - 640px)/2 + 16px));bottom:auto;width:240px;border-radius:12px;padding:6px 0;transform:none;opacity:0;transition:opacity .12s;box-shadow:0 8px 28px rgba(0,0,0,.18);border:1px solid var(--line)}
+.msheet.pop.open{opacity:1}
+.msheet.pop .grab,.msheet.pop h3{display:none}
+.sbg.clear{background:none}
+.dlg{position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 40px));background:var(--card);border-radius:16px;padding:22px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.dlg[hidden],#dsbg[hidden]{display:none}
+#dsbg{z-index:40}
+.dlg h3{font:600 17px/24px var(--sans);margin:0 0 6px;color:var(--ink)}
+.dlg p{font:15px/21px var(--sans);color:var(--ink2);margin:0 0 18px}
+.dlg .btns{display:flex;gap:10px}
+.dlg .btns button{flex:1;height:48px;border-radius:8px;border:1px solid var(--strong);background:none;color:var(--ink);font:600 16px var(--sans);cursor:pointer}
+.dlg .btns .danger{color:light-dark(#B3261E,#F2766E);border-color:currentColor}
 .bopts{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .opt.none-opt{color:var(--ink2)}
 .opt.add-opt{color:var(--pri)}
@@ -176,12 +192,19 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 </style>
 <section class="detail" id="detail" hidden aria-labelledby="dn">
 <div class="dw">
-<div class="bar"><button type="button" class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Closet</button></div>
+<div class="bar"><button type="button" class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Closet</button><button type="button" class="more owner-only" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button></div>
 <div class="hero"><img id="dimg" alt=""></div>
 <h2 id="dn" class="vh"></h2>
 <dl class="rows" id="drows"></dl>
 </div>
 </section>
+<div class="sbg" id="msbg" hidden></div>
+<div class="sheet msheet" id="msheet" role="menu" aria-label="More actions" hidden><div class="grab" aria-hidden="true"></div><h3>More actions</h3>
+<button type="button" class="opt" role="menuitem" id="m-lb" disabled>Add to lookbook</button>
+<button type="button" class="opt" role="menuitem" id="m-st" disabled>Consult stylist</button>
+<button type="button" class="opt danger" role="menuitem" id="m-del">Delete</button></div>
+<div class="sbg" id="dsbg" hidden></div>
+<div class="dlg" id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgt" aria-describedby="dlgp" hidden><h3 id="dlgt">Delete this piece?</h3><p id="dlgp">Are you sure? This is permanent. The piece will be removed from your Closet on every device, and you can’t undo it.</p><div class="btns"><button type="button" id="dno">Cancel</button><button type="button" class="danger" id="dyes">Delete permanently</button></div></div>
 <div class="sbg" id="sbg" hidden></div>
 <div class="sheet tall" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht" hidden><div class="grab" aria-hidden="true"></div><h3 id="sht">Category</h3><div id="opts"></div></div>
 <div class="sbg" id="bsbg" hidden></div>
@@ -224,6 +247,10 @@ const PALETTE = [["Yellow","#F4D03F"],["Blue","#2F5FD0"],["Navy","#1F2A4D"],["Be
 const PBG = Object.fromEntries(PALETTE.map(p => [p[0].toLowerCase(), p[1]]));
 const normC = x => { const k = String(x).toLowerCase().replace('grey', 'gray'); const p = PALETTE.find(q => q[0].toLowerCase() === k); return p ? p[0] : String(x); };
 const swOf = x => PBG[normC(x).toLowerCase()] || SW[x] || '#999';
+let DEL = [], DPEND = {};
+try { DEL = JSON.parse(localStorage.getItem('wd-del')) || []; DPEND = JSON.parse(localStorage.getItem('wd-del-pending')) || {}; } catch (e) {}
+const dropItems = () => { for (let k = ITEMS.length - 1; k >= 0; k--) if (DEL.includes(ITEMS[k].id)) ITEMS.splice(k, 1); };
+dropItems();
 let COLS = {};
 try { COLS = JSON.parse(localStorage.getItem('wd-cols')) || {}; } catch (e) {}
 ITEMS.forEach(i => { i.c = Array.isArray(COLS[i.id]) ? COLS[i.id].map(String) : [...new Set(i.c.map(normC))]; });
@@ -355,6 +382,70 @@ function pullCats() {
 Promise.all(Object.keys(PENDING).map(id => pushCat(id, false))).then(pullCats);
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullCats(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { e.stopImmediatePropagation(); closeSheet(); } }, true);
+
+/* ---- item menu (slide-up sheet on touch/small screens, context menu otherwise) and delete; synced through /api/deleted ---- */
+const msheet = $('msheet'), msbg = $('msbg'), dlg = $('dlg'), dsbg = $('dsbg');
+let mclosing = 0, delOff = false;
+const saveDel = () => { try { localStorage.setItem('wd-del', JSON.stringify(DEL)); localStorage.setItem('wd-del-pending', JSON.stringify(DPEND)); } catch (e) {} };
+function openMenu() {
+  if (!cur || !owner) return;
+  clearTimeout(mclosing);
+  const pop = !matchMedia('(pointer:coarse), (max-width:700px)').matches;
+  msheet.classList.toggle('pop', pop); msbg.classList.toggle('clear', pop);
+  if (pop) msheet.style.top = ($('more').getBoundingClientRect().bottom + 4) + 'px'; else msheet.style.top = '';
+  msheet.hidden = msbg.hidden = false;
+  void msheet.offsetHeight;
+  msheet.classList.add('open'); msbg.classList.add('open');
+  $('more').setAttribute('aria-expanded', 'true');
+  $('m-del').focus({ preventScroll: true });
+}
+function closeMenu(refocus = true) {
+  if (msheet.hidden) return;
+  msheet.classList.remove('open'); msbg.classList.remove('open');
+  mclosing = setTimeout(() => { msheet.hidden = msbg.hidden = true; }, 300);
+  $('more').setAttribute('aria-expanded', 'false');
+  if (refocus) $('more').focus({ preventScroll: true });
+}
+function openConfirm() { closeMenu(false); dlg.hidden = dsbg.hidden = false; dsbg.classList.add('open'); $('dno').focus({ preventScroll: true }); }
+function closeConfirm() { if (dlg.hidden) return; dlg.hidden = dsbg.hidden = true; dsbg.classList.remove('open'); if (!$('detail').hidden) $('more').focus({ preventScroll: true }); }
+function pushDel(id) {
+  if (delOff || !(id in DPEND)) return Promise.resolve();
+  const key = editKey(); if (!key) return Promise.resolve();
+  return fetch('/api/deleted', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ id }) })
+    .then(r => {
+      if (r.ok) { delete DPEND[id]; saveDel(); return; }
+      if (r.status === 401) rejectKey();
+      if (r.status === 503 || r.status === 404) delOff = true;
+    }).catch(() => {});
+}
+function deleteItem(id) {
+  if (!owner || !ITEMS.some(i => i.id === id)) return;
+  if (!DEL.includes(id)) DEL.push(id);
+  DPEND[id] = 1; saveDel();
+  dropItems(); cur = null;
+  closeConfirm(); location.hash = ''; route(); render();
+  pushDel(id);
+}
+function pullDel() {
+  if (delOff) return;
+  fetch('/api/deleted', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+    const ids = (j.deleted || []).filter(id => !DEL.includes(id));
+    if (!ids.length) return;
+    DEL.push(...ids); saveDel(); dropItems();
+    if (cur && DEL.includes(cur.id)) { cur = null; location.hash = ''; }
+    route(); render();
+  }).catch(s => { if (s === 503 || s === 404) delOff = true; });
+}
+$('more').addEventListener('click', () => msheet.hidden ? openMenu() : closeMenu());
+msbg.addEventListener('click', () => closeMenu());
+dsbg.addEventListener('click', closeConfirm);
+$('m-del').addEventListener('click', openConfirm);
+$('dno').addEventListener('click', closeConfirm);
+$('dyes').addEventListener('click', () => cur && deleteItem(cur.id));
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!dlg.hidden) { e.stopImmediatePropagation(); closeConfirm(); } else if (!msheet.hidden) { e.stopImmediatePropagation(); closeMenu(); } }, true);
+addEventListener('hashchange', () => closeMenu(false));
+Promise.all(Object.keys(DPEND).map(pushDel)).then(pullDel);
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullDel(); });
 
 /* ---- color picker (taller bottom sheet, pick several); synced like categories, through /api/colors ---- */
 const csheet = $('csheet'), csbg = $('csbg');
@@ -523,7 +614,7 @@ function setOwner(on, key) {
   owner = on;
   document.documentElement.classList.toggle('owner', on);
   $('me').setAttribute('aria-label', on ? 'Signed in. Account' : 'Sign in to edit');
-  if (!on) { closeSheet(); closeColors(); closeBrands(); }
+  if (!on) { closeSheet(); closeColors(); closeBrands(); closeMenu(false); closeConfirm(); }
   if (cur && !$('detail').hidden) fillRows(cur);
   dispatchEvent(new Event('closet-owner'));
 }
