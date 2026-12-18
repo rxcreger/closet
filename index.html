@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Closet</title>
+<title>My Closet</title>
 <meta name="theme-color" content="#FFFFFF">
 <meta name="app-version" content="1.2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,6 +53,14 @@ html:not(.owner) .owner-only{display:none!important}
 .wxuse[hidden]{display:none}
 .wxpop .tiny{font-size:12px;line-height:16px;color:var(--muted);margin-top:8px}
 h1{font:400 34px/1.1 var(--serif);letter-spacing:-.01em;margin:8px 0 2px}
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.addwrap{position:relative;display:none}
+@media (min-width:701px) and (pointer:fine){.addwrap{display:block}}
+.addbtn{height:40px;padding:0 20px;border:0;border-radius:8px;background:var(--pri);color:var(--onpri);font:600 15px var(--sans);letter-spacing:.01em;cursor:pointer}
+.addmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:25;width:200px;padding:6px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.addmenu[hidden]{display:none}
+.addmenu .opt{justify-content:flex-start;gap:12px}
+.addmenu .opt:disabled{opacity:.4;cursor:default}
 .sub{color:var(--ink2);font-size:14px;margin:0}
 .cats{display:flex;gap:4px;overflow-x:auto;margin:14px -16px 0;padding:0 12px 2px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
@@ -75,7 +83,12 @@ h1{font:400 34px/1.1 var(--serif);letter-spacing:-.01em;margin:8px 0 2px}
 <div class="wxwrap"><button type="button" class="wx" id="wx" aria-label="Show local weather" aria-expanded="false" aria-controls="wxpop"><span id="wxi"></span><span id="wxt">Weather</span></button>
 <div class="wxpop" id="wxpop" role="dialog" aria-label="Today's forecast" hidden><p class="wxplace" id="wxplace" hidden></p><b id="wxbig"></b><p id="wxcond"></p><p id="wxrange"></p><p id="wxrain"></p><p class="tiny" id="wxnote"></p><button type="button" class="wxuse owner-only" id="wxuse" hidden>Use my location</button></div></div>
 </div>
-<h1>Closet</h1>
+<div class="titlebar"><h1>My Closet</h1>
+<div class="addwrap owner-only"><button type="button" class="addbtn" id="addbtn" aria-haspopup="menu" aria-expanded="false">Add</button>
+<div class="addmenu" id="addmenu" role="menu" aria-label="Add a piece" hidden>
+<button type="button" class="opt" role="menuitem" id="a-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload</span></button>
+<button type="button" class="opt" role="menuitem" id="a-url" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span>URL</span></button></div></div>
+<input type="file" id="upfile" accept="image/*" hidden></div>
 <div class="cats" role="group" aria-label="Filter by category"><button type="button" class="cat" data-g="all" aria-pressed="true"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="lbl">All (154)</span></button><button type="button" class="cat" data-g="tops" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4 4 6.5l1.75 4 2.25-1V20h8V9.5l2.25 1 1.75-4L15.5 4a3.5 3.5 0 0 1-7 0z"/></svg></span><span class="lbl">Tops</span></button><button type="button" class="cat" data-g="bottoms" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10l1 17h-4l-2-10-2 10H6z"/><path d="M7 7h10"/></svg></span><span class="lbl">Bottoms</span></button><button type="button" class="cat" data-g="dresses" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5h5l-1 4 4.5 13h-12l4.5-13z"/><path d="M8.5 11.5h7"/></svg></span><span class="lbl">Dresses</span></button><button type="button" class="cat" data-g="jumpsuits" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 7 6v4l-1 10.5h4.5L12 12l1.5 8.5H18L17 10V6l-1.5-2.5"/><path d="M8.5 3.5h7"/><path d="M7 10h10"/></svg></span><span class="lbl">Jumpsuits</span></button><button type="button" class="cat" data-g="outerwear" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5 5 6v14.5h5V9"/><path d="M15 3.5 19 6v14.5h-5V9"/><path d="M9 3.5l3 5.5 3-5.5"/></svg></span><span class="lbl">Outerwear</span></button><button type="button" class="cat" data-g="shoes" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 16.5V9l5 1.5 3 3 6.5 1.5a2.5 2.5 0 0 1 2.5 2.5v.5h-17z"/><path d="M3.5 19.5h17"/></svg></span><span class="lbl">Shoes</span></button><button type="button" class="cat" data-g="bags" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5h14l-1 12H6z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></span><span class="lbl">Bags</span></button><button type="button" class="cat" data-g="accessories" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3"/><path d="M3.5 14 5 8h2"/><path d="M20.5 14 19 8h-2"/></svg></span><span class="lbl">Accessories</span></button><button type="button" class="cat" data-g="swimwear" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.25 4.5 9.5 2.25M15.75 4.5 14.5 2.25"/><path d="M8.25 4.5 4.5 10.25h6.75z"/><path d="M15.75 4.5l3.75 5.75h-6.75z"/><path d="M11.25 10.25h1.5"/><path d="M4.5 10.25 2.75 11M19.5 10.25l1.75.75"/><path d="M5.5 14h13l-4 5.5h-5z"/><path d="M5.5 14l-1.75.75M18.5 14l1.75.75"/></svg></span><span class="lbl">Swimwear</span></button></div>
 <label class="search" id="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" type="search" placeholder="Search by type, color or style" autocomplete="off" enterkeyhint="search" aria-label="Search your closet"><button type="button" class="clear" id="qx" aria-label="Clear search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label>
 </header>
@@ -382,6 +395,19 @@ function pullCats() {
 Promise.all(Object.keys(PENDING).map(id => pushCat(id, false))).then(pullCats);
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullCats(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { e.stopImmediatePropagation(); closeSheet(); } }, true);
+
+/* ---- Add menu (desktop): Upload opens the file picker; URL is coming later ---- */
+const addbtn = $('addbtn'), addmenu = $('addmenu'), upfile = $('upfile');
+function closeAdd(refocus) { if (addmenu.hidden) return; addmenu.hidden = true; addbtn.setAttribute('aria-expanded', 'false'); if (refocus) addbtn.focus({ preventScroll: true }); }
+addbtn.addEventListener('click', () => { const open = addmenu.hidden; addmenu.hidden = !open; addbtn.setAttribute('aria-expanded', String(open)); if (open) $('a-up').focus({ preventScroll: true }); });
+$('a-up').addEventListener('click', () => { closeAdd(false); upfile.click(); });
+upfile.addEventListener('change', () => {
+  const f = upfile.files && upfile.files[0]; upfile.value = '';
+  if (f) dispatchEvent(new CustomEvent('closet-upload', { detail: f })); // saving the new piece comes next
+});
+document.addEventListener('click', e => { if (!addmenu.hidden && !e.target.closest('.addwrap')) closeAdd(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !addmenu.hidden) { e.stopImmediatePropagation(); closeAdd(true); } }, true);
+addEventListener('closet-owner', () => closeAdd(false));
 
 /* ---- item menu (slide-up sheet on touch/small screens, context menu otherwise) and delete; synced through /api/deleted ---- */
 const msheet = $('msheet'), msbg = $('msbg'), dlg = $('dlg'), dsbg = $('dsbg');
