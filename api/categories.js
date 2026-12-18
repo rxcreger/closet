@@ -1,6 +1,6 @@
 // Vercel function: /api/categories
-// GET  -> { ok, categories: { "<item id>": "<category>" } }   (public; categories aren't private)
-// POST -> { id, category } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
+// GET  -> { ok, categories: { "<item id>": "<category>" }, subcategories: { "<item id>": "<subcategory>" } }   (public; categories aren't private)
+// POST -> { id, category, subcategory? } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 //
 // Env vars (Vercel > Project > Settings > Environment Variables):
 //   SUPABASE_URL               https://<project>.supabase.co
@@ -8,7 +8,12 @@
 //   CLOSET_EDIT_KEY            a long passphrase you type once per device to allow edits
 const crypto = require('node:crypto');
 
-const CATEGORIES = ['tops', 'bottoms', 'dresses', 'outerwear', 'shoes', 'bags', 'accessories', 'swimwear', 'other'];
+const CATEGORIES = ['tops', 'bottoms', 'dresses', 'jumpsuits', 'outerwear', 'shoes', 'bags', 'accessories', 'swimwear', 'other'];
+// Allowed subcategories per category, from data/categories.json (pants types are flattened in).
+const SUBS = {};
+for (const c of require('../data/categories.json').categories) {
+  SUBS[c.id] = c.subcategories.flatMap(s => (s.types ? s.types.map(t => t.label) : [s.label]));
+}
 
 function keyMatches(header, key) {
   const given = String(header || '').replace(/^Bearer\s+/i, '');
@@ -34,12 +39,16 @@ module.exports = async (req, res) => {
 
   try {
     if (req.method === 'GET') {
-      const r = await fetch(`${rest}?select=item_id,category`, { headers });
+      let r = await fetch(`${rest}?select=item_id,category,subcategory`, { headers });
+      if (!r.ok) r = await fetch(`${rest}?select=item_id,category`, { headers }); // subcategory column not added yet
       if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
       const rows = await r.json();
-      const categories = {};
-      for (const row of rows) categories[row.item_id] = row.category;
-      return res.status(200).json({ ok: true, categories });
+      const categories = {}, subcategories = {};
+      for (const row of rows) {
+        categories[row.item_id] = row.category;
+        if (typeof row.subcategory === 'string') subcategories[row.item_id] = row.subcategory;
+      }
+      return res.status(200).json({ ok: true, categories, subcategories });
     }
 
     if (req.method === 'POST') {
@@ -51,11 +60,17 @@ module.exports = async (req, res) => {
       const category = String(body.category || '');
       if (!/^w\d{1,4}$/.test(id)) return res.status(400).json({ ok: false, error: 'Unknown item' });
       if (!CATEGORIES.includes(category)) return res.status(400).json({ ok: false, error: 'Unknown category' });
-      const r = await fetch(`${rest}?on_conflict=item_id`, {
+      const hasSub = body.subcategory !== undefined;
+      const subcategory = hasSub ? String(body.subcategory) : '';
+      if (hasSub && subcategory !== '' && !(SUBS[category] || []).includes(subcategory)) return res.status(400).json({ ok: false, error: 'Unknown subcategory' });
+      const save = row => fetch(`${rest}?on_conflict=item_id`, {
         method: 'POST',
         headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify({ item_id: id, category, updated_at: new Date().toISOString() }),
+        body: JSON.stringify(row),
       });
+      const base = { item_id: id, category, updated_at: new Date().toISOString() };
+      let r = await save(hasSub ? { ...base, subcategory } : base);
+      if (!r.ok && hasSub) r = await save(base); // subcategory column not added yet: still save the category
       if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
       return res.status(200).json({ ok: true });
     }

@@ -1,6 +1,6 @@
 # Wardrobe (MVP)
 
-A static web app that lists 167 pieces from Becca's wardrobe, with category filters, search and an item page for each piece.
+A static web app that lists 154 pieces from Becca's wardrobe, with category filters, search and an item page for each piece.
 
 ## Deploy on Vercel
 1. Go to vercel.com/new and sign in.
@@ -20,7 +20,7 @@ Open the site in Safari, then tap Share → **Add to Home Screen**. It opens ful
 Changing an item's category, colors or brand saves it on the device right away, then sends it to `/api/categories`, `/api/colors` or `/api/brands`, which store it in Supabase so every device picks it up.
 
 One-time setup:
-1. Supabase: run `supabase/item_categories.sql`, `supabase/item_colors.sql` and `supabase/item_brands.sql` in the SQL Editor. If you set up categories before Swimwear was added, also run `supabase/add_swimwear.sql`.
+1. Supabase: run `supabase/item_categories.sql`, `supabase/item_colors.sql` and `supabase/item_brands.sql` in the SQL Editor. If you set up categories before Swimwear was added, also run `supabase/add_swimwear.sql`. For subcategories and the Jumpsuits category, run `supabase/add_subcategories.sql` too.
 2. Vercel → Project → Settings → Environment Variables: add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API) and `CLOSET_EDIT_KEY` (any long passphrase you choose). Redeploy.
 3. On each device, the first change asks for the edit key once.
 

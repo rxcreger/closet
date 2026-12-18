@@ -1,0 +1,39 @@
+-- One-time setup for a NEW Supabase project. Paste this whole file's contents into Supabase > SQL Editor and click Run.
+-- (Safe to run again.)
+
+-- Category and subcategory changes
+create table if not exists public.item_categories (
+  item_id      text primary key,
+  category     text not null,
+  subcategory  text,
+  updated_at   timestamptz not null default now()
+);
+alter table public.item_categories add column if not exists subcategory text;
+alter table public.item_categories drop constraint if exists item_categories_category_check;
+alter table public.item_categories add constraint item_categories_category_check
+  check (category in ('tops','bottoms','dresses','jumpsuits','outerwear','shoes','bags','accessories','swimwear','other'));
+alter table public.item_categories enable row level security;
+
+-- Color changes
+create table if not exists public.item_colors (
+  item_id     text primary key,
+  colors      text[] not null default '{}',
+  updated_at  timestamptz not null default now()
+);
+alter table public.item_colors enable row level security;
+
+-- Brand changes
+create table if not exists public.item_brands (
+  item_id     text primary key,
+  brand       text not null default '' check (char_length(brand) <= 60),
+  updated_at  timestamptz not null default now()
+);
+alter table public.item_brands enable row level security;
+
+-- Deleted pieces
+create table if not exists public.deleted_items (
+  item_id     text primary key,
+  deleted_at  timestamptz not null default now()
+);
+alter table public.deleted_items enable row level security;
+-- No policies on purpose: only the server (service role key) can read or write these tables.
