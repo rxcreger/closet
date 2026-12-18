@@ -245,7 +245,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="bopts" id="bopts"></div></div>
 <div class="sbg" id="asbg" hidden></div>
 <div class="sheet asheet" id="asheet" role="dialog" aria-modal="true" aria-labelledby="asht" hidden><div class="grab" aria-hidden="true"></div><h3 id="asht">Sign in to edit</h3>
-<form id="ain" novalidate><p class="anote">Anyone can browse this closet. Sign in with your edit key to change categories, colors, fabrics, tags, brands and sizes.</p>
+<form id="ain" novalidate><p class="anote">Anyone can browse this closet. Sign in with your edit key to change categories, colors, fabrics, occasions, moods, tags, brands and sizes.</p>
 <input type="text" name="username" autocomplete="username" value="Becca" hidden>
 <label class="cp-find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input id="akey" type="password" name="password" placeholder="Edit key" aria-label="Edit key" autocomplete="current-password" enterkeyhint="go"></label>
 <p class="aerr" id="aerr" role="alert"></p>
@@ -341,7 +341,7 @@ if (!document.querySelector(`.cat[data-g="${group}"]`)) group = 'all';
 const ONE = { tops: 'Top', bottoms: 'Bottoms', dresses: 'Dress', jumpsuits: 'Jumpsuit', outerwear: 'Outerwear', shoes: 'Shoes', bags: 'Bag', accessories: 'Accessory', swimwear: 'Swimwear' };
 // Pieces imported without a type are named "Uncategorized"; once moved to a category, show that instead.
 const nm = i => (i.n === 'Uncategorized' && ONE[i.g]) ? ONE[i.g] : i.n;
-const hay = i => (nm(i) + ' ' + i.c.join(' ') + ' ' + i.t.join(' ') + ' ' + (i.f || []).join(' ') + ' ' + LABEL[i.g] + ' ' + (i.s || '') + ' ' + (i.b || '')).toLowerCase();
+const hay = i => (nm(i) + ' ' + i.c.join(' ') + ' ' + i.t.join(' ') + ' ' + (i.f || []).join(' ') + ' ' + (i.o || []).join(' ') + ' ' + (i.m || []).join(' ') + ' ' + LABEL[i.g] + ' ' + (i.s || '') + ' ' + (i.b || '')).toLowerCase();
 const PALETTE = [["Yellow","#F4D03F"],["Blue","#2F5FD0"],["Navy","#1F2A4D"],["Beige","#D9CBB5"],["White","#FFFFFF"],["Bordeaux","#6B1E2E"],["Khaki","#C9B97A"],["Coral","#F26B5B"],["Ecru","#F1EBDC"],["Gray","#8E8B86"],["Lavender","#C9C1E6"],["Magenta","#C2207F"],["Brown","#6E4B33"],["Purple","#7A3FB0"],["Mustard","#D4A017"],["Orange","#EE8A2A"],["Black","#1B1816"],["Red","#C62D2D"],["Pink","#F0A6B8"],["Turquoise","#2FB8AC"],["Green","#3E7D3A"],["Emerald green","#1E7A5A"],["Baby blue","#A9D3F0"],["Hot pink","#F0509B"],["Light green","#B5E3B0"],["Light pink","#F7CFD8"],["Light yellow","#F8EDB0"],["Neon green","#5BF03A"],["Neon orange","#FF6A13"],["Neon yellow","#E8FF2E"],["Copper","linear-gradient(135deg,#7A3B1C,#D88A57 45%,#8C4420 70%,#E2A27A)"],["Denim","repeating-linear-gradient(45deg,#4F6E92 0 2px,#6C8AAE 2px 4px)"],["Gold","linear-gradient(135deg,#A8862F,#F2DC8A 45%,#B8923A 70%,#F6E7A8)"],["Silver","linear-gradient(135deg,#8E9296,#F1F2F3 45%,#A3A7AB 70%,#E6E8EA)"],["Black denim","repeating-linear-gradient(45deg,#1E1E20 0 2px,#3A3A3E 2px 4px)"],["Multicolor","conic-gradient(#F26B5B,#F4D03F,#5FC98A,#6CA8F0,#C08BE8,#F26B5B)"],["Neon blue","#1FE3FF"],["No color","linear-gradient(135deg,#FFFFFF 46%,#8F867C 46% 54%,#FFFFFF 54%)"]];
 const PBG = Object.fromEntries(PALETTE.map(p => [p[0].toLowerCase(), p[1]]));
 const normC = x => { const k = String(x).toLowerCase().replace('grey', 'gray'); const p = PALETTE.find(q => q[0].toLowerCase() === k); return p ? p[0] : String(x); };
@@ -372,26 +372,38 @@ let SUBO = {};
 try { SUBO = JSON.parse(localStorage.getItem('wd-subs')) || {}; } catch (e) {}
 ITEMS.forEach(i => { if (LABEL[CATS[i.id]] && CATS[i.id] !== 'all') { if (i.g !== CATS[i.id]) i.s = ''; i.g = CATS[i.id]; } if (typeof SUBO[i.id] === 'string') i.s = SUBO[i.id]; i.h = hay(i); });
 /* ---- filters menu: Categories, Sort by, Colors, Tags, Brands, Fabrics, Occasion ----
-   Fabric is its own field (i.f). Occasion still comes from each piece's tags, so it's left out of Tags. */
+   Fabric (i.f), Occasion (i.o) and Mood (i.m) are their own fields; tags with those names move out of Tags. */
 // Fabrics offered in the Fabric picker (Becca's list); any other fabric already on a piece is offered too
 const FABRIC_PICKS = ['Cashmere', 'Cotton', 'Denim', 'Knit', 'Leather', 'Mesh', 'Metal', 'Nylon', 'Polyester', 'PVC', 'Rubber', 'Silk', 'Spandex', 'Synthetic', 'Wool'];
 // Tags with these names are fabrics: they move from Tags to Fabric
 const FABRICS = ['Cashmere', 'Chiffon', 'Corduroy', 'Cotton', 'Crochet', 'Denim', 'Faux fur', 'Faux leather', 'Fleece', 'Jersey', 'Knit', 'Lace', 'Leather', 'Linen', 'Mesh', 'Metal', 'Nylon', 'Polyester', 'PVC', 'Rubber', 'Satin', 'Sequin', 'Silk', 'Spandex', 'Suede', 'Synthetic', 'Tweed', 'Velvet', 'Wool'];
-const OCCASIONS = ['Casual', 'Work', 'Loungewear', 'Sporty', 'Date night', 'Party', 'Eveningwear', 'Vacation', 'Wedding', 'Formal'];
-const FAB = new Set(FABRICS.map(x => x.toLowerCase())), OCC = new Set(OCCASIONS.map(x => x.toLowerCase()));
+// Occasion and Mood choices (Becca's lists, in her order; the filters menu keeps this order)
+const OCCASIONS = ['Party', 'Beach/swim', 'Black tie', 'Brunch', 'Professional', 'Casual', 'Club', 'Date night', 'Dance', 'Date day', 'Everyday', 'Formal', 'Funeral', 'Gym', 'Lounge', 'Work', 'Interview', 'Night out', 'Semi formal', 'Wedding', 'Winter', 'Spring', 'Summer', 'Fall', 'Festival'];
+const MOODS = ['Confident', 'Relaxed', 'Playful', 'Romantic', 'Edgy', 'Sophisticated', 'Adventurous', 'Happy', 'Sexy', 'Creative'];
+// Older occasion tags from the import: renamed to the new list, or kept as their own occasion
+const OCC_OLD = { loungewear: 'Lounge', sporty: 'Sporty', eveningwear: 'Eveningwear', vacation: 'Vacation' };
+const FAB = new Set(FABRICS.map(x => x.toLowerCase())), OCC = new Set([...OCCASIONS.map(x => x.toLowerCase()), ...Object.keys(OCC_OLD)]), MOOD = new Set(MOODS.map(x => x.toLowerCase()));
 const isFab = t => FAB.has(String(t).toLowerCase()), canonFab = t => FABRICS.find(f => f.toLowerCase() === String(t).toLowerCase()) || t;
-let FBS = {};
+const isOcc = t => OCC.has(String(t).toLowerCase()), canonOcc = t => OCC_OLD[String(t).toLowerCase()] || OCCASIONS.find(f => f.toLowerCase() === String(t).toLowerCase()) || t;
+const isMood = t => MOOD.has(String(t).toLowerCase()), canonMood = t => MOODS.find(f => f.toLowerCase() === String(t).toLowerCase()) || t;
+const isField = t => isFab(t) || isOcc(t) || isMood(t); // tags with these names belong to Fabric, Occasion or Mood
+let FBS = {}, OCS = {}, MDS = {};
 try { FBS = JSON.parse(localStorage.getItem('wd-fabrics')) || {}; } catch (e) {}
+try { OCS = JSON.parse(localStorage.getItem('wd-occasions')) || {}; } catch (e) {}
+try { MDS = JSON.parse(localStorage.getItem('wd-moods')) || {}; } catch (e) {}
 ITEMS.forEach(i => {
-  const fromTags = [...new Set(i.t.filter(isFab).map(canonFab))];
-  i.t = i.t.filter(t => !isFab(t));
-  i.f = Array.isArray(FBS[i.id]) ? FBS[i.id].map(String) : fromTags; // until a fabric is picked, use the piece's fabric tags
+  // until a value is picked, each field starts from the piece's matching tags
+  const from = (is, canon) => [...new Set(i.t.filter(is).map(canon))];
+  i.f = Array.isArray(FBS[i.id]) ? FBS[i.id].map(String) : from(isFab, canonFab);
+  i.o = Array.isArray(OCS[i.id]) ? OCS[i.id].map(String) : from(isOcc, canonOcc);
+  i.m = Array.isArray(MDS[i.id]) ? MDS[i.id].map(String) : from(isMood, canonMood);
+  i.t = i.t.filter(t => !isField(t));
   i.h = hay(i);
 });
-const FACETS = { colors: i => i.c, tags: i => i.t.filter(t => !FAB.has(t.toLowerCase()) && !OCC.has(t.toLowerCase())), brands: i => i.b ? [i.b] : [], fabrics: i => i.f, occ: i => i.t.filter(t => OCC.has(t.toLowerCase())) };
-const FNAMES = { cats: 'Categories', sort: 'Sort by', colors: 'Colors', tags: 'Tags', brands: 'Brands', fabrics: 'Fabrics', occ: 'Occasion' };
+const FACETS = { colors: i => i.c, tags: i => i.t, brands: i => i.b ? [i.b] : [], fabrics: i => i.f, occ: i => i.o, moods: i => i.m };
+const FNAMES = { cats: 'Categories', sort: 'Sort by', colors: 'Colors', tags: 'Tags', brands: 'Brands', fabrics: 'Fabrics', occ: 'Occasion', moods: 'Mood' };
 const SORTS = [['new', 'Last added'], ['old', 'First added']];
-const blankF = (sort = 'new') => ({ cats: [], colors: [], tags: [], brands: [], fabrics: [], occ: [], sort });
+const blankF = (sort = 'new') => ({ cats: [], colors: [], tags: [], brands: [], fabrics: [], occ: [], moods: [], sort });
 const copyF = f => JSON.parse(JSON.stringify(f));
 let F = blankF();
 try { const sv = JSON.parse(localStorage.getItem('wd-filters')); if (sv && typeof sv === 'object') { for (const k in F) if (k === 'sort' ? sv.sort === 'old' : Array.isArray(sv[k])) F[k] = k === 'sort' ? 'old' : sv[k].map(String); F.cats = F.cats.filter(k => !k.endsWith('|')); } } catch (e) {}
@@ -425,7 +437,7 @@ function facetValues(k) {
   FD[k].forEach(v => { if (!n.has(v)) n.set(v, 0); }); // keep a selected value visible so it can be cleared
   const keys = [...n.keys()];
   if (k === 'colors') { const ord = PALETTE.map(p => p[0]); keys.sort((a, b) => ((ord.indexOf(a) + 1) || 999) - ((ord.indexOf(b) + 1) || 999) || byName(a, b)); }
-  else if (k === 'occ') keys.sort((a, b) => OCCASIONS.findIndex(o => o.toLowerCase() === a.toLowerCase()) - OCCASIONS.findIndex(o => o.toLowerCase() === b.toLowerCase()));
+  else if (k === 'occ' || k === 'moods') { const L = k === 'occ' ? OCCASIONS : MOODS, at = x => { const n = L.indexOf(x); return n < 0 ? 999 : n; }; keys.sort((a, b) => at(a) - at(b) || byName(a, b)); }
   else keys.sort(byName);
   return keys.map(v => [v, n.get(v)]);
 }
@@ -450,7 +462,7 @@ function fRender() {
   }).join('');
   let html = secHTML('cats', cats, catSummary());
   html += secHTML('sort', `<div role="radiogroup" aria-label="Sort by">${SORTS.map(([v, l]) => optHTML('sort', v, FD.sort === v, l, null, true)).join('')}</div>`, SORTS.find(x => x[0] === FD.sort)[1]);
-  for (const k of ['colors', 'tags', 'brands', 'fabrics', 'occ']) {
+  for (const k of ['colors', 'tags', 'brands', 'fabrics', 'occ', 'moods']) {
     const vals = facetValues(k);
     const inner = vals.length ? `<div class="f-chips" role="group" aria-label="${FNAMES[k]}">${vals.map(([v, n]) => `<button type="button" class="cp-chip" data-a="v" data-f="${k}" data-v="${esc(v)}" aria-pressed="${FD[k].includes(v)}" aria-label="${esc(v)}, ${n} piece${n === 1 ? '' : 's'}">${k === 'colors' ? `<span class="sw" style="background:${swOf(v)}"></span>` : ''}${esc(v)}</button>`).join('')}</div>` : `<p class="f-none">No ${FNAMES[k].toLowerCase()} added yet.</p>`;
     html += secHTML(k, inner, FD[k].join(', '));
@@ -527,10 +539,10 @@ function fillRows(i) {
   $('dn').textContent = LABEL[i.g];
   if (!owner) {
     // Visitors: read-only; empty rows read "Not added"
-    $('drows').innerHTML = row('Category', esc(catText(i))) + row('Colors', chips(i.c, true)) + row('Fabric', chips(i.f)) + row('Tags', chips(i.t)) + row('Brand', i.b && esc(i.b)) + row('Size', i.z && esc(i.z));
+    $('drows').innerHTML = row('Category', esc(catText(i))) + row('Colors', chips(i.c, true)) + row('Fabric', chips(i.f)) + row('Occasion', chips(i.o)) + row('Mood', chips(i.m)) + row('Tags', chips(i.t)) + row('Brand', i.b && esc(i.b)) + row('Size', i.z && esc(i.z));
     return;
   }
-  $('drows').innerHTML = `<div class="row pick"><dt id="catk">Category</dt><dd><button type="button" class="catbtn" id="catbtn" aria-haspopup="dialog" aria-labelledby="catk catv"><span id="catv">${esc(catText(i))}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="colk">Colors</dt><dd><button type="button" class="catbtn" id="colbtn" aria-haspopup="dialog" aria-labelledby="colk colv"><span id="colv" class="colv">${i.c.length ? chips(i.c, true) : '<span class="add">Add colors</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="fbk">Fabric</dt><dd><button type="button" class="catbtn" id="fbbtn" aria-haspopup="dialog" aria-labelledby="fbk fbv"><span id="fbv" class="colv">${i.f.length ? chips(i.f) : '<span class="add">Add fabric</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="tgk">Tags</dt><dd><button type="button" class="catbtn" id="tgbtn" aria-haspopup="dialog" aria-labelledby="tgk tgv"><span id="tgv" class="colv">${i.t.length ? chips(i.t) : '<span class="add">Add tags</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="brk">Brand</dt><dd><button type="button" class="catbtn" id="brbtn" aria-haspopup="dialog" aria-labelledby="brk brv"><span id="brv"${i.b ? '' : ' class="brnone"'}>${esc(i.b || 'Add brand')}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="szk">Size</dt><dd><button type="button" class="catbtn" id="szbtn" aria-haspopup="dialog" aria-labelledby="szk szv"><span id="szv"${i.z ? '' : ' class="brnone"'}>${esc(i.z || 'Add size')}</span>${CHEV}</button></dd></div>`;
+  $('drows').innerHTML = `<div class="row pick"><dt id="catk">Category</dt><dd><button type="button" class="catbtn" id="catbtn" aria-haspopup="dialog" aria-labelledby="catk catv"><span id="catv">${esc(catText(i))}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="colk">Colors</dt><dd><button type="button" class="catbtn" id="colbtn" aria-haspopup="dialog" aria-labelledby="colk colv"><span id="colv" class="colv">${i.c.length ? chips(i.c, true) : '<span class="add">Add colors</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="fbk">Fabric</dt><dd><button type="button" class="catbtn" id="fbbtn" aria-haspopup="dialog" aria-labelledby="fbk fbv"><span id="fbv" class="colv">${i.f.length ? chips(i.f) : '<span class="add">Add fabric</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="ock">Occasion</dt><dd><button type="button" class="catbtn" id="ocbtn" aria-haspopup="dialog" aria-labelledby="ock ocv"><span id="ocv" class="colv">${i.o.length ? chips(i.o) : '<span class="add">Add occasions</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="mdk">Mood</dt><dd><button type="button" class="catbtn" id="mdbtn" aria-haspopup="dialog" aria-labelledby="mdk mdv"><span id="mdv" class="colv">${i.m.length ? chips(i.m) : '<span class="add">Add moods</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="tgk">Tags</dt><dd><button type="button" class="catbtn" id="tgbtn" aria-haspopup="dialog" aria-labelledby="tgk tgv"><span id="tgv" class="colv">${i.t.length ? chips(i.t) : '<span class="add">Add tags</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="brk">Brand</dt><dd><button type="button" class="catbtn" id="brbtn" aria-haspopup="dialog" aria-labelledby="brk brv"><span id="brv"${i.b ? '' : ' class="brnone"'}>${esc(i.b || 'Add brand')}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="szk">Size</dt><dd><button type="button" class="catbtn" id="szbtn" aria-haspopup="dialog" aria-labelledby="szk szv"><span id="szv"${i.z ? '' : ' class="brnone"'}>${esc(i.z || 'Add size')}</span>${CHEV}</button></dd></div>`;
 }
 function route() {
   const id = location.hash.slice(1), i = ITEMS.find(x => x.id === id), d = $('detail');
@@ -893,8 +905,10 @@ function mkSync(api, field, lsKey, all, valid, same, apply) {
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') S.pull(); });
   return S;
 }
-const TAGSYNC = mkSync('tags', 'tags', 'wd-tags', TGS, v => Array.isArray(v), (i, v) => v.filter(t => !isFab(t)).join('|') === i.t.join('|'), (i, v) => { i.t = v.map(String).filter(t => !isFab(t)); });
+const TAGSYNC = mkSync('tags', 'tags', 'wd-tags', TGS, v => Array.isArray(v), (i, v) => v.filter(t => !isField(t)).join('|') === i.t.join('|'), (i, v) => { i.t = v.map(String).filter(t => !isField(t)); });
 const FABSYNC = mkSync('fabrics', 'fabrics', 'wd-fabrics', FBS, v => Array.isArray(v), (i, v) => v.join('|') === i.f.join('|'), (i, v) => { i.f = v.map(String); });
+const OCCSYNC = mkSync('occasions', 'occasions', 'wd-occasions', OCS, v => Array.isArray(v), (i, v) => v.join('|') === i.o.join('|'), (i, v) => { i.o = v.map(String); });
+const MOODSYNC = mkSync('moods', 'moods', 'wd-moods', MDS, v => Array.isArray(v), (i, v) => v.join('|') === i.m.join('|'), (i, v) => { i.m = v.map(String); });
 const SIZESYNC = mkSync('sizes', 'size', 'wd-sizes', SZS, v => v === '' || SIZES.includes(v), (i, v) => v === i.z, (i, v) => { i.z = v; });
 
 /* ---- tag and fabric pickers (one taller bottom sheet, pick several, search, add new) ---- */
@@ -902,6 +916,8 @@ const tsheet = $('tsheet'), tsbg = $('tsbg');
 const MP = {
   tags: { title: 'Tags', ph: 'Search or add a tag', key: 't', btn: 'tgbtn', empty: 'No tags yet. Type one to add it.', all: () => [...new Set(ITEMS.flatMap(i => i.t))].sort(byName), sync: () => TAGSYNC },
   fabric: { title: 'Fabric', ph: 'Search or add a fabric', key: 'f', btn: 'fbbtn', empty: 'No fabrics match. Type one to add it.', all: () => [...new Set([...FABRIC_PICKS, ...ITEMS.flatMap(i => i.f)])].sort(byName), sync: () => FABSYNC },
+  occasion: { title: 'Occasion', ph: 'Search or add an occasion', key: 'o', btn: 'ocbtn', empty: 'No occasions match. Type one to add it.', all: () => [...new Set([...OCCASIONS, ...ITEMS.flatMap(i => i.o).sort(byName)])], sync: () => OCCSYNC },
+  mood: { title: 'Mood', ph: 'Search or add a mood', key: 'm', btn: 'mdbtn', empty: 'No moods match. Type one to add it.', all: () => [...new Set([...MOODS, ...ITEMS.flatMap(i => i.m).sort(byName)])], sync: () => MOODSYNC },
 };
 let mp = MP.tags, tdraft = new Set(), torder = [], tclosing = 0;
 // New entries read like the others: single spaces, first letter capitalized, at most 40 characters
@@ -928,7 +944,7 @@ function openMulti(kind) {
   mp = MP[kind];
   const mine = cur[mp.key];
   tdraft = new Set(mine);
-  torder = [...mine, ...mp.all().filter(t => !mine.includes(t))]; // this piece's picks first, then the rest A to Z
+  torder = [...mine, ...mp.all().filter(t => !mine.includes(t))]; // this piece's picks first, then the rest in list order
   $('tsht').textContent = mp.title; $('tpList').setAttribute('aria-label', mp.title);
   $('tpQ').placeholder = mp.ph; $('tpQ').setAttribute('aria-label', mp.ph);
   $('tpQ').value = ''; tpRender();
@@ -943,7 +959,7 @@ function closeTags() {
   tclosing = setTimeout(() => { tsheet.hidden = tsbg.hidden = true; }, 300);
   const b = $(mp.btn); if (b) b.focus({ preventScroll: true });
 }
-$('drows').addEventListener('click', e => { if (e.target.closest('#tgbtn')) openMulti('tags'); else if (e.target.closest('#fbbtn')) openMulti('fabric'); });
+$('drows').addEventListener('click', e => { if (e.target.closest('#tgbtn')) openMulti('tags'); else if (e.target.closest('#fbbtn')) openMulti('fabric'); else if (e.target.closest('#ocbtn')) openMulti('occasion'); else if (e.target.closest('#mdbtn')) openMulti('mood'); });
 tsbg.addEventListener('click', closeTags);
 $('tpClose').addEventListener('click', closeTags);
 $('tpReset').addEventListener('click', () => { tdraft.clear(); tpRender(); });
@@ -1022,7 +1038,7 @@ function openAuth() {
   clearTimeout(aclosing);
   $('ain').hidden = owner; $('aon').hidden = !owner;
   $('asht').textContent = owner ? 'You\u2019re signed in' : 'Sign in to edit';
-  $('anote').textContent = store.get('wd-edit-ok') ? 'You can change categories, colors, fabrics, tags, brands and sizes, and your changes save on every device. Visitors only see the closet.' : 'You can change categories, colors, fabrics, tags, brands and sizes. Until editing is set up on the server, changes stay on this device.';
+  $('anote').textContent = store.get('wd-edit-ok') ? 'You can change categories, colors, fabrics, occasions, moods, tags, brands and sizes, and your changes save on every device. Visitors only see the closet.' : 'You can change categories, colors, fabrics, occasions, moods, tags, brands and sizes. Until editing is set up on the server, changes stay on this device.';
   $('akey').value = ''; $('aerr').textContent = '';
   asheet.hidden = asbg.hidden = false;
   void asheet.offsetHeight;
@@ -1052,7 +1068,7 @@ $('ain').addEventListener('submit', e => {
     if (st === 200) {
       syncOff = colSyncOff = brandSyncOff = false;
       Object.keys(PENDING).forEach(id => pushCat(id)); Object.keys(CPENDING).forEach(id => pushCols(id)); Object.keys(BPENDING).forEach(id => pushBrand(id));
-      for (const S of [TAGSYNC, FABSYNC, SIZESYNC]) { S.off = false; Object.keys(S.pend).forEach(id => S.push(id)); }
+      for (const S of [TAGSYNC, FABSYNC, OCCSYNC, MOODSYNC, SIZESYNC]) { S.off = false; Object.keys(S.pend).forEach(id => S.push(id)); }
     }
     closeAuth();
   });
