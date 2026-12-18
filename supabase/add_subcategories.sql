@@ -1,3 +1,4 @@
+-- Only for a project that already has the item_categories table. For a brand-new Supabase project, use supabase/setup.sql instead.
 -- Subcategories and the Jumpsuits category. Run once in Supabase > SQL Editor so category and
 -- subcategory changes made on item pages sync across devices.
 alter table public.item_categories add column if not exists subcategory text;
