@@ -434,6 +434,8 @@ const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' });
 function facetValues(k) {
   const n = new Map();
   ITEMS.forEach(i => new Set(FACETS[k](i)).forEach(v => n.set(v, (n.get(v) || 0) + 1)));
+  // Fabric, Occasion and Mood always list every choice from their pickers, even ones no piece has yet
+  ({ fabrics: FABRIC_PICKS, occ: OCCASIONS, moods: MOODS }[k] || []).forEach(v => { if (!n.has(v)) n.set(v, 0); });
   FD[k].forEach(v => { if (!n.has(v)) n.set(v, 0); }); // keep a selected value visible so it can be cleared
   const keys = [...n.keys()];
   if (k === 'colors') { const ord = PALETTE.map(p => p[0]); keys.sort((a, b) => ((ord.indexOf(a) + 1) || 999) - ((ord.indexOf(b) + 1) || 999) || byName(a, b)); }
