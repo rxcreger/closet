@@ -353,9 +353,9 @@ const SORTS = [['new', 'Last added'], ['old', 'First added']];
 const blankF = (sort = 'new') => ({ cats: [], colors: [], tags: [], brands: [], fabrics: [], occ: [], sort });
 const copyF = f => JSON.parse(JSON.stringify(f));
 let F = blankF();
-try { const sv = JSON.parse(localStorage.getItem('wd-filters')); if (sv && typeof sv === 'object') { for (const k in F) if (k === 'sort' ? sv.sort === 'old' : Array.isArray(sv[k])) F[k] = k === 'sort' ? 'old' : sv[k].map(String); } } catch (e) {}
+try { const sv = JSON.parse(localStorage.getItem('wd-filters')); if (sv && typeof sv === 'object') { for (const k in F) if (k === 'sort' ? sv.sort === 'old' : Array.isArray(sv[k])) F[k] = k === 'sort' ? 'old' : sv[k].map(String); F.cats = F.cats.filter(k => !k.endsWith('|')); } } catch (e) {}
 const saveF = () => { try { localStorage.setItem('wd-filters', JSON.stringify(F)); } catch (e) {} };
-// Within a row any selected value matches; across rows every row must match. A category key is "tops|" (all tops) or "tops|Pants".
+// Within a row any selected value matches; across rows every row must match. A category key is "bottoms|Pants".
 function passFilters(i, f) {
   if (f.cats.length && !f.cats.some(k => { const [g, sb] = k.split('|'); return i.g === g && (!sb || i.s === sb); })) return false;
   for (const k in FACETS) if (f[k].length && !FACETS[k](i).some(v => f[k].includes(v))) return false;
@@ -374,7 +374,7 @@ function paintFilterButton() {
 const fpanel = $('fpanel'), fbg = $('fbg');
 const MOBILE = '(max-width:700px), (pointer:coarse) and (max-width:1024px)';
 let FD = F, fmobile = false, fclosing = 0;
-const fopen = new Set();
+const fopen = new Set(['cats']); // Categories starts open
 const FCHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const FCHEV = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' });
@@ -389,7 +389,7 @@ function facetValues(k) {
   return keys.map(v => [v, n.get(v)]);
 }
 function catSummary() {
-  return FD.cats.map(k => { const [g, sb] = k.split('|'); return sb || 'All ' + LABEL[g].toLowerCase(); }).join(', ');
+  return FD.cats.map(k => { const [g, sb] = k.split('|'); return sb; }).join(', ');
 }
 function secHTML(k, inner, sum) {
   const open = fopen.has(k);
@@ -403,7 +403,8 @@ function fRender() {
     if (!mine.length && !FD.cats.some(k => k.startsWith(g + '|'))) return '';
     const subs = (SUBS[g] || []).concat([...new Set(mine.map(i => i.s).filter(Boolean))].filter(x => !(SUBS[g] || []).includes(x)));
     const picked = FD.cats.filter(k => k.startsWith(g + '|')).length, open = fopen.has('cat:' + g);
-    const rows = open ? `<div class="f-subs" id="fc-${g}">` + optHTML('c', g + '|', FD.cats.includes(g + '|'), 'All ' + LABEL[g].toLowerCase(), mine.length) + subs.map(sb => { const c = mine.filter(i => i.s === sb).length; return c || FD.cats.includes(g + '|' + sb) ? optHTML('c', g + '|' + sb, FD.cats.includes(g + '|' + sb), sb, c) : ''; }).join('') + '</div>' : '';
+    if (!picked && !mine.some(i => i.s && subs.includes(i.s))) return ''; // nothing to pick in it
+    const rows = open ? `<div class="f-subs" id="fc-${g}">` + subs.map(sb => { const c = mine.filter(i => i.s === sb).length; return c || FD.cats.includes(g + '|' + sb) ? optHTML('c', g + '|' + sb, FD.cats.includes(g + '|' + sb), sb, c) : ''; }).join('') + '</div>' : '';
     return `<button type="button" class="f-crow${picked ? ' sel' : ''}" data-a="cat" data-v="${g}" aria-expanded="${open}" aria-controls="fc-${g}"><span class="f-lbl">${LABEL[g]}</span><span class="f-n">${picked ? picked + ' selected' : mine.length}</span>${FCHEV}</button>${rows}`;
   }).join('');
   let html = secHTML('cats', cats, catSummary());
@@ -457,9 +458,8 @@ $('fbody').addEventListener('click', e => {
   if (a === 'sec' || a === 'cat') { const key = a === 'sec' ? v : 'cat:' + v; fopen.has(key) ? fopen.delete(key) : fopen.add(key); fRender(); return; }
   if (a === 'sort') FD.sort = v;
   else if (a === 'c') {
-    const g = v.split('|')[0], all = v === g + '|';
     if (FD.cats.includes(v)) FD.cats = FD.cats.filter(k => k !== v);
-    else FD.cats = FD.cats.filter(k => all ? !k.startsWith(g + '|') : k !== g + '|').concat(v); // "All tops" replaces single subcategories, and the other way round
+    else FD.cats = FD.cats.concat(v);
   } else if (a === 'v') { const f = b.dataset.f; FD[f] = FD[f].includes(v) ? FD[f].filter(x => x !== v) : FD[f].concat(v); }
   fChanged();
 });
