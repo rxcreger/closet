@@ -92,6 +92,10 @@ def chroma_out(im, bg):
         r, b = ImageChops.darker(r, cap), ImageChops.darker(b, cap)
     alpha = key.point(lambda v: 255 if v < 40 else 0 if v > 110 else int(255 * (110 - v) / 70))
     alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    # Despill only near the cutout's edge, so blue, purple or green in the garment itself stays.
+    edge = alpha.point(lambda v: 255 if v < 250 else 0).filter(ImageFilter.MaxFilter(7))
+    r0, g0, b0 = im.convert('RGB').split()
+    r, g, b = (Image.composite(new, old, edge) for new, old in ((r, r0), (g, g0), (b, b0)))
     out = Image.merge('RGBA', (r, g, b, alpha))
     box = alpha.point(lambda v: 255 if v > 8 else 0).getbbox()
     return out.crop(box) if box else out
@@ -146,7 +150,7 @@ def cmd_edit(args):
     for iid in args.ids:
         it = data.get(iid) or sys.exit(f'{iid}: not in index.html')
         src = Image.open(os.path.join(IMG, f'{iid}.webp')).convert('RGB')
-        bg, bg_name = pick_background(it.get('c') or [])
+        bg, bg_name = (GREEN, 'flat chroma-key green') if args.bg == 'green' else (MAGENTA, 'flat magenta') if args.bg == 'magenta' else pick_background(it.get('c') or [])
         buf = io.BytesIO(); src.save(buf, 'PNG')
         prompt = PROMPT.format(name=it.get('n', 'garment').lower(), bg_name=bg_name, bg_hex='#%02X%02X%02X' % bg)
         if args.note:
@@ -190,7 +194,7 @@ def cmd_list(_):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
-    e = sub.add_parser('edit'); e.add_argument('ids', nargs='+'); e.add_argument('--model'); e.add_argument('--note', help='extra instruction, e.g. "Remove the bralette worn underneath."'); e.add_argument('--reuse', action='store_true', help='reuse out/<id>.raw.png'); e.set_defaults(f=cmd_edit)
+    e = sub.add_parser('edit'); e.add_argument('ids', nargs='+'); e.add_argument('--model'); e.add_argument('--note', help='extra instruction, e.g. "Remove the bralette worn underneath."'); e.add_argument('--bg', choices=['green', 'magenta']); e.add_argument('--reuse', action='store_true', help='reuse out/<id>.raw.png'); e.set_defaults(f=cmd_edit)
     a = sub.add_parser('apply'); a.add_argument('ids', nargs='+'); a.set_defaults(f=cmd_apply)
     sub.add_parser('list').set_defaults(f=cmd_list)
     args = ap.parse_args(); args.f(args)
