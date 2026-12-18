@@ -101,9 +101,10 @@ def chroma_out(im, bg):
     return out.crop(box) if box else out
 
 
-def knock_out(im, bg, tol=38):
+def knock_out(im, bg, tol=38, holes=False):
     """Make the flat background transparent: flood-fill from the edges, so white
-    or grey inside the garment (like the inner neckline) stays."""
+    or grey inside the garment (like the inner neckline) stays. With holes=True,
+    enclosed background patches (between straps, inside loops) go too."""
     im = im.convert('RGB')
     w, h = im.size
     r, g, b = ImageChops.difference(im, Image.new('RGB', im.size, bg)).split()
@@ -121,7 +122,22 @@ def knock_out(im, bg, tol=38):
         if x < w - 1: q.append((x + 1, y))
         if y > 0: q.append((x, y - 1))
         if y < h - 1: q.append((x, y + 1))
-    alpha = Image.frombytes('L', (w, h), bytes(0 if s else 255 for s in seen))
+    if holes:  # any enclosed patch of background bigger than a highlight
+        for i0 in range(w * h):
+            x0, y0 = i0 % w, i0 // w
+            if seen[i0] or not px[x0, y0]:
+                continue
+            comp, q2 = [], deque([(x0, y0)])
+            seen[i0] = 2
+            while q2:
+                x, y = q2.popleft(); comp.append(y * w + x)
+                for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                    if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and px[nx, ny]:
+                        seen[ny * w + nx] = 2; q2.append((nx, ny))
+            keep = len(comp) < w * h // 2000
+            for j in comp:
+                seen[j] = 3 if keep else 1
+    alpha = Image.frombytes('L', (w, h), bytes(0 if s == 1 else 255 for s in seen))
     alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))  # soft, halo-free edge
     out = im.convert('RGBA')
     out.putalpha(alpha)
@@ -149,8 +165,10 @@ def cmd_edit(args):
     models = [args.model] if args.model else MODELS
     for iid in args.ids:
         it = data.get(iid) or sys.exit(f'{iid}: not in index.html')
-        src = Image.open(os.path.join(IMG, f'{iid}.webp')).convert('RGB')
-        bg, bg_name = (GREEN, 'flat chroma-key green') if args.bg == 'green' else (MAGENTA, 'flat magenta') if args.bg == 'magenta' else pick_background(it.get('c') or [])
+        src = Image.open(os.path.join(IMG, f'{iid}.webp')).convert('RGBA')
+        flat = Image.new('RGBA', src.size, (255, 255, 255, 255)); flat.alpha_composite(src)
+        src = flat.convert('RGB')  # cutouts go to Gemini on white, not on black
+        bg, bg_name = (WHITE, 'pure white') if args.bg == 'white' else (GREEN, 'flat chroma-key green') if args.bg == 'green' else (MAGENTA, 'flat magenta') if args.bg == 'magenta' else pick_background(it.get('c') or [])
         buf = io.BytesIO(); src.save(buf, 'PNG')
         prompt = PROMPT.format(name=it.get('n', 'garment').lower(), bg_name=bg_name, bg_hex='#%02X%02X%02X' % bg)
         if args.note:
@@ -162,7 +180,7 @@ def cmd_edit(args):
             model, raw = call_gemini(buf.getvalue(), prompt, models)
             open(raw_path, 'wb').write(raw)
         raw_im = Image.open(io.BytesIO(raw))
-        cut = knock_out(raw_im, bg) if bg == WHITE else chroma_out(raw_im, bg)
+        cut = knock_out(raw_im, bg, holes=args.holes) if bg == WHITE else chroma_out(raw_im, bg)
         cut.save(os.path.join(OUT, f'{iid}.webp'), 'WEBP', quality=90, method=6)
         compare(src, cut, it.get('n')).save(os.path.join(OUT, f'{iid}.compare.jpg'), quality=88)
         print(f'{iid} ({it.get("n")}): {model} -> {OUT}/{iid}.compare.jpg')
@@ -194,7 +212,7 @@ def cmd_list(_):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
-    e = sub.add_parser('edit'); e.add_argument('ids', nargs='+'); e.add_argument('--model'); e.add_argument('--note', help='extra instruction, e.g. "Remove the bralette worn underneath."'); e.add_argument('--bg', choices=['green', 'magenta']); e.add_argument('--reuse', action='store_true', help='reuse out/<id>.raw.png'); e.set_defaults(f=cmd_edit)
+    e = sub.add_parser('edit'); e.add_argument('ids', nargs='+'); e.add_argument('--model'); e.add_argument('--note', help='extra instruction, e.g. "Remove the bralette worn underneath."'); e.add_argument('--bg', choices=['green', 'magenta', 'white']); e.add_argument('--reuse', action='store_true', help='reuse out/<id>.raw.png'); e.add_argument('--holes', action='store_true', help='white bg: also clear enclosed background, e.g. between straps'); e.set_defaults(f=cmd_edit)
     a = sub.add_parser('apply'); a.add_argument('ids', nargs='+'); a.set_defaults(f=cmd_apply)
     sub.add_parser('list').set_defaults(f=cmd_list)
     args = ap.parse_args(); args.f(args)
