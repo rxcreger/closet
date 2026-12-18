@@ -35,6 +35,13 @@ header{padding:12px 16px 12px}
 .avbtn{position:relative;flex:none;display:block;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
 .avbtn::before{content:"";position:absolute;inset:-4px}
 html:not(.owner) .owner-only{display:none!important}
+/* pull to refresh (Home Screen app only: it has no reload button) */
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:60;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--pri);border:1px solid var(--line);box-shadow:0 2px 8px rgb(0 0 0/.12);opacity:0;transform:translateY(-56px);pointer-events:none}
+.ptr svg{transition:transform .15s}
+.ptr.ready svg{transform:rotate(180deg)}
+.ptr.go{transition:transform .2s,opacity .2s}
+.ptr.spin svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 .greet{flex:1;display:flex;flex-direction:column}
 .greet .hi{font-size:12px;line-height:16px;color:var(--ink2)}
 .greet .who{font-size:14px;line-height:20px;font-weight:500;color:var(--ink)}
@@ -871,7 +878,50 @@ $('ain').addEventListener('submit', e => {
 });
 
 render(); route();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+// Fresh copy on return: check for a new version each time the app comes back; a new service worker reloads the page
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloading) { reloading = true; location.reload(); } });
+  navigator.serviceWorker.register('/sw.js').then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
+}
+
+/* ---- pull to refresh: only in the installed Home Screen app, which has no reload button ---- */
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+  const ind = document.createElement('div');
+  ind.className = 'ptr'; ind.setAttribute('aria-hidden', 'true');
+  ind.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+  document.body.appendChild(ind);
+  const FULL = 72;
+  let y0 = null, pull = 0, scroller = null;
+  const top = el => el ? el.scrollTop : (document.scrollingElement || document.documentElement).scrollTop;
+  const show = d => { const t = Math.min(d, FULL * 1.4); ind.style.opacity = Math.min(1, d / FULL); ind.style.transform = `translateY(${t - 56}px)`; ind.classList.toggle('ready', d >= FULL); };
+  addEventListener('touchstart', e => {
+    y0 = null; if (e.touches.length !== 1 || ind.classList.contains('spin')) return;
+    const t = e.target;
+    if (t.closest('#fpanel, .sheet, [role="dialog"]:not(.detail), input, textarea') || document.querySelector('.sheet:not([hidden]), #fpanel:not([hidden])')) return;
+    const det = t.closest('.detail'); scroller = det || null;
+    if (!det && document.querySelector('.detail:not([hidden])')) return;
+    if (top(scroller) > 0) return;
+    y0 = e.touches[0].clientY; pull = 0; ind.classList.remove('go');
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const d = (e.touches[0].clientY - y0) * 0.5;
+    if (d <= 0 || top(scroller) > 0) { pull = 0; show(0); return; }
+    pull = d; show(d);
+  }, { passive: true });
+  const end = () => {
+    if (y0 === null) return; y0 = null;
+    ind.classList.add('go');
+    if (pull >= FULL) { ind.classList.remove('ready'); ind.classList.add('spin'); ind.style.opacity = 1; ind.style.transform = 'translateY(0)'; setTimeout(() => location.reload(), 250); }
+    else show(0);
+    pull = 0;
+  };
+  addEventListener('touchend', end); addEventListener('touchcancel', end);
 }
 
 /* ---- top nav: greeting + local weather (Open-Meteo, no key) ---- */
