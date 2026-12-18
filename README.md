@@ -16,11 +16,11 @@ Open the site in Safari, then tap Share → **Add to Home Screen**. It opens ful
 - `img/`: one photo per piece (`w<n>.webp`, where n is the item's position in whering-closet.json)
 - `manifest.webmanifest`, `icons/`, `sw.js`: what makes it installable
 
-## Category, color, tag, brand and size changes on every device
-Changing an item's category, colors, tags, brand or size saves it on the device right away, then sends it to `/api/categories`, `/api/colors`, `/api/tags`, `/api/brands` or `/api/sizes`, which store it in Supabase so every device picks it up.
+## Category, color, fabric, occasion, mood, tag, brand and size changes on every device
+Changing an item's category, colors, fabric, occasions, moods, tags, brand or size saves it on the device right away, then sends it to `/api/categories`, `/api/colors`, `/api/fabrics`, `/api/occasions`, `/api/moods`, `/api/tags`, `/api/brands` or `/api/sizes`, which store it in Supabase so every device picks it up.
 
 One-time setup:
-1. Supabase: run `supabase/item_categories.sql`, `supabase/item_colors.sql` and `supabase/item_brands.sql` in the SQL Editor. If you set up categories before Swimwear was added, also run `supabase/add_swimwear.sql`. For subcategories and the Jumpsuits category, run `supabase/add_subcategories.sql` too. For tags and sizes, run `supabase/item_tags_sizes.sql`.
+1. Supabase: run `supabase/item_categories.sql`, `supabase/item_colors.sql` and `supabase/item_brands.sql` in the SQL Editor. If you set up categories before Swimwear was added, also run `supabase/add_swimwear.sql`. For subcategories and the Jumpsuits category, run `supabase/add_subcategories.sql` too. For tags and sizes, run `supabase/item_tags_sizes.sql`; for fabric, run `supabase/item_fabrics.sql`; for occasion and mood, run `supabase/item_occasions_moods.sql`.
 2. Vercel → Project → Settings → Environment Variables: add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API) and `CLOSET_EDIT_KEY` (any long passphrase you choose). Redeploy.
 3. On each device, the first change asks for the edit key once.
 
