@@ -20,11 +20,13 @@ API = 'https://generativelanguage.googleapis.com/v1beta/models/{}:generateConten
 # Newest first; the first one the API accepts is used. Override with --model.
 MODELS = ['gemini-nano-banana-3', 'gemini-nano-banana-2.1', 'gemini-3.1-flash-image', 'gemini-3-pro-image', 'gemini-2.5-flash-image']
 LIGHT = {'white', 'cream', 'ivory', 'beige', 'light grey', 'light gray', 'silver', 'nude', 'off white'}
+DARK = {'black', 'navy', 'brown', 'bordeaux', 'burgundy', 'red', 'charcoal', 'dark grey', 'dark gray'}
 WHITE, GREEN, MAGENTA = (255, 255, 255), (0, 200, 80), (230, 0, 160)
 
 PROMPT = """Edit this product photo into a professional e-commerce "ghost mannequin" (invisible mannequin) image of the {name}.
 - Remove the person, mannequin, hanger, hands, hair and any other items completely. Show only this one garment.
-- Keep the garment's natural 3D worn shape, as if worn by an invisible body: filled out, symmetrical, front view.
+- Always show the FRONT of the garment, straight on, even if the photo shows it from the back, side or at an angle.
+- Keep the garment's natural 3D worn shape, as if worn by an invisible body: filled out, symmetrical.
 - Where there are openings (neckline, collar, waistband, sleeves, leg openings), show the inside back of the garment, so it looks hollow, not flat.
 - Keep the exact color, fabric texture, print, stitching, buttons, hardware and logos. Do not restyle, recolor or add details.
 - Fill in any part of the garment that was hidden by arms, hair or bags so it looks complete and natural.
@@ -40,7 +42,7 @@ def items():
 def pick_background(colors):
     """White, unless the garment is light: then a chroma colour it doesn't contain."""
     cs = [c.lower() for c in colors]
-    if not cs or cs[0] not in LIGHT:
+    if cs and cs[0] in DARK and not any(c in LIGHT for c in cs):
         return WHITE, 'pure white'
     if any('green' in c or 'olive' in c or 'khaki' in c for c in cs):
         return MAGENTA, 'flat magenta'
