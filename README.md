@@ -1,6 +1,6 @@
 # Wardrobe (MVP)
 
-A static web app that lists 155 pieces from Becca's wardrobe, with category filters, search and an item page for each piece.
+A static web app that lists 154 pieces from Becca's wardrobe, with category filters, search and an item page for each piece.
 
 ## Deploy on Vercel
 1. Go to vercel.com/new and sign in.
