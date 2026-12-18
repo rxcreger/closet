@@ -213,6 +213,13 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .opt.none-opt{color:var(--ink2)}
 .opt.add-opt{color:var(--pri)}
 .brnone{color:var(--muted)}
+.tp-list .cp-chip{padding-left:14px}
+.cp-chip.add-chip{color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri);gap:6px;padding-left:10px}
+.zsheet .bopts{padding:0 0 8px}
+.zsheet .grp{position:static;border-top:0;padding:10px 20px 8px}
+.z-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 8px}
+.z-chips .cp-chip{min-width:56px;justify-content:center;padding:0 14px}
+.zsheet .opt.none-opt{margin-top:8px;border-top:1px solid var(--line)}
 
 </style>
 <section class="detail" id="detail" hidden aria-labelledby="dn">
@@ -238,7 +245,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="bopts" id="bopts"></div></div>
 <div class="sbg" id="asbg" hidden></div>
 <div class="sheet asheet" id="asheet" role="dialog" aria-modal="true" aria-labelledby="asht" hidden><div class="grab" aria-hidden="true"></div><h3 id="asht">Sign in to edit</h3>
-<form id="ain" novalidate><p class="anote">Anyone can browse this closet. Sign in with your edit key to change categories, colors and brands.</p>
+<form id="ain" novalidate><p class="anote">Anyone can browse this closet. Sign in with your edit key to change categories, colors, tags, brands and sizes.</p>
 <input type="text" name="username" autocomplete="username" value="Becca" hidden>
 <label class="cp-find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input id="akey" type="password" name="password" placeholder="Edit key" aria-label="Edit key" autocomplete="current-password" enterkeyhint="go"></label>
 <p class="aerr" id="aerr" role="alert"></p>
@@ -253,6 +260,17 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="cp-list" id="cpList" role="group" aria-label="Colors"></div>
 <div class="cp-foot"><button type="button" class="cp-apply" id="cpApply">Apply</button></div>
 </div>
+<div class="sbg" id="tsbg" hidden></div>
+<div class="sheet csheet" id="tsheet" role="dialog" aria-modal="true" aria-labelledby="tsht" hidden>
+<div class="grab" aria-hidden="true"></div>
+<div class="cp-head"><button type="button" class="cp-x" id="tpClose" aria-label="Close without saving"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3 id="tsht">Tags</h3><button type="button" class="cp-reset" id="tpReset">Reset</button></div>
+<label class="cp-find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="tpQ" type="search" placeholder="Search or add a tag" aria-label="Search or add a tag" autocomplete="off" enterkeyhint="done"></label>
+<div class="cp-list tp-list" id="tpList" role="group" aria-label="Tags"></div>
+<div class="cp-foot"><button type="button" class="cp-apply" id="tpApply">Apply</button></div>
+</div>
+<div class="sbg" id="zsbg" hidden></div>
+<div class="sheet bsheet zsheet" id="zsheet" role="dialog" aria-modal="true" aria-labelledby="zsht" hidden><div class="grab" aria-hidden="true"></div><h3 id="zsht" tabindex="-1">Size</h3>
+<div class="bopts" id="zopts"></div></div>
 <style>
 /* ---- filters: slide-up sheet on phones, slide-in panel on the right elsewhere ---- */
 #fbg{z-index:32}
@@ -338,6 +356,11 @@ ITEMS.forEach(i => { i.c = Array.isArray(COLS[i.id]) ? COLS[i.id].map(String) : 
 let BRS = {};
 try { BRS = JSON.parse(localStorage.getItem('wd-brands')) || {}; } catch (e) {}
 ITEMS.forEach(i => { i.b = typeof BRS[i.id] === 'string' ? BRS[i.id] : (i.b || ''); });
+const SIZES = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+let TGS = {}, SZS = {};
+try { TGS = JSON.parse(localStorage.getItem('wd-tags')) || {}; } catch (e) {}
+try { SZS = JSON.parse(localStorage.getItem('wd-sizes')) || {}; } catch (e) {}
+ITEMS.forEach(i => { if (Array.isArray(TGS[i.id])) i.t = TGS[i.id].map(String); i.z = SIZES.includes(SZS[i.id]) || SZS[i.id] === '' ? SZS[i.id] : (i.z || ''); });
 // Owner sign-in: everyone can browse; the edit controls show only after Becca signs in with the edit key.
 // The server checks the key on every write, so hiding the controls is for looks, not for security.
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
@@ -492,10 +515,10 @@ function fillRows(i) {
   $('dn').textContent = LABEL[i.g];
   if (!owner) {
     // Visitors: read-only; empty rows read "Not added"
-    $('drows').innerHTML = row('Category', esc(catText(i))) + row('Colors', chips(i.c, true)) + row('Tags', chips(i.t)) + row('Brand', i.b && esc(i.b));
+    $('drows').innerHTML = row('Category', esc(catText(i))) + row('Colors', chips(i.c, true)) + row('Tags', chips(i.t)) + row('Brand', i.b && esc(i.b)) + row('Size', i.z && esc(i.z));
     return;
   }
-  $('drows').innerHTML = `<div class="row pick"><dt id="catk">Category</dt><dd><button type="button" class="catbtn" id="catbtn" aria-haspopup="dialog" aria-labelledby="catk catv"><span id="catv">${esc(catText(i))}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="colk">Colors</dt><dd><button type="button" class="catbtn" id="colbtn" aria-haspopup="dialog" aria-labelledby="colk colv"><span id="colv" class="colv">${i.c.length ? chips(i.c, true) : '<span class="add">Add colors</span>'}</span>${CHEV}</button></dd></div>` + row('Tags', chips(i.t)) + `<div class="row pick"><dt id="brk">Brand</dt><dd><button type="button" class="catbtn" id="brbtn" aria-haspopup="dialog" aria-labelledby="brk brv"><span id="brv"${i.b ? '' : ' class="brnone"'}>${esc(i.b || 'Add brand')}</span>${CHEV}</button></dd></div>` + row('Size');
+  $('drows').innerHTML = `<div class="row pick"><dt id="catk">Category</dt><dd><button type="button" class="catbtn" id="catbtn" aria-haspopup="dialog" aria-labelledby="catk catv"><span id="catv">${esc(catText(i))}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="colk">Colors</dt><dd><button type="button" class="catbtn" id="colbtn" aria-haspopup="dialog" aria-labelledby="colk colv"><span id="colv" class="colv">${i.c.length ? chips(i.c, true) : '<span class="add">Add colors</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="tgk">Tags</dt><dd><button type="button" class="catbtn" id="tgbtn" aria-haspopup="dialog" aria-labelledby="tgk tgv"><span id="tgv" class="colv">${i.t.length ? chips(i.t) : '<span class="add">Add tags</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="brk">Brand</dt><dd><button type="button" class="catbtn" id="brbtn" aria-haspopup="dialog" aria-labelledby="brk brv"><span id="brv"${i.b ? '' : ' class="brnone"'}>${esc(i.b || 'Add brand')}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="szk">Size</dt><dd><button type="button" class="catbtn" id="szbtn" aria-haspopup="dialog" aria-labelledby="szk szv"><span id="szv"${i.z ? '' : ' class="brnone"'}>${esc(i.z || 'Add size')}</span>${CHEV}</button></dd></div>`;
 }
 function route() {
   const id = location.hash.slice(1), i = ITEMS.find(x => x.id === id), d = $('detail');
@@ -824,6 +847,143 @@ function pullCols() {
 Promise.all(Object.keys(CPENDING).map(id => pushCols(id, false))).then(pullCols);
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullCols(); });
 
+/* ---- syncing tag and size changes to every device, like brands: saved here first, then sent to /api/<name> (Supabase) ---- */
+function mkSync(api, field, lsKey, all, valid, same, apply) {
+  const S = { off: false, all, pend: {} };
+  try { S.pend = JSON.parse(localStorage.getItem(lsKey + '-pending')) || {}; } catch (e) {}
+  S.save = () => { try { localStorage.setItem(lsKey, JSON.stringify(S.all)); localStorage.setItem(lsKey + '-pending', JSON.stringify(S.pend)); } catch (e) {} };
+  S.set = (id, v) => { S.all[id] = v; S.pend[id] = v; S.save(); return S.push(id); };
+  S.push = (id, ask = true) => {
+    if (S.off || !(id in S.pend)) return Promise.resolve();
+    const key = editKey(ask); if (!key) return Promise.resolve();
+    const sent = S.pend[id];
+    return fetch('/api/' + api, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ id, [field]: sent }) })
+      .then(r => {
+        if (r.ok) { if (S.pend[id] === sent) { delete S.pend[id]; S.save(); } return; }
+        if (r.status === 401) rejectKey();
+        if (r.status === 503 || r.status === 404) S.off = true;
+      }).catch(() => {});
+  };
+  S.pull = () => {
+    if (S.off) return;
+    fetch('/api/' + api, { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+      const remote = j[api] || {};
+      let changed = false;
+      ITEMS.forEach(i => {
+        const v = remote[i.id];
+        if (!valid(v) || i.id in S.pend || same(i, v)) return;
+        apply(i, v); i.h = hay(i); S.all[i.id] = v; changed = true;
+      });
+      if (changed) { S.save(); render(); if (cur && !$('detail').hidden) fillRows(cur); }
+    }).catch(s => { if (s === 503 || s === 404) S.off = true; });
+  };
+  Promise.all(Object.keys(S.pend).map(id => S.push(id, false))).then(S.pull);
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') S.pull(); });
+  return S;
+}
+const TAGSYNC = mkSync('tags', 'tags', 'wd-tags', TGS, v => Array.isArray(v), (i, v) => v.join('|') === i.t.join('|'), (i, v) => { i.t = v.map(String); });
+const SIZESYNC = mkSync('sizes', 'size', 'wd-sizes', SZS, v => v === '' || SIZES.includes(v), (i, v) => v === i.z, (i, v) => { i.z = v; });
+
+/* ---- tag picker (taller bottom sheet, pick several, search, add new) ---- */
+const tsheet = $('tsheet'), tsbg = $('tsbg');
+let tdraft = new Set(), torder = [], tclosing = 0;
+const allTags = () => [...new Set(ITEMS.flatMap(i => i.t))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+// New tags read like the others: single spaces, first letter capitalized, at most 40 characters
+const cleanTag = x => { const t = String(x).replace(/\s+/g, ' ').trim().slice(0, 40); return t.charAt(0).toUpperCase() + t.slice(1); };
+function tpRender() {
+  const raw = $('tpQ').value, qq = raw.trim().toLowerCase();
+  const list = torder.filter(t => !qq || t.toLowerCase().includes(qq));
+  const exact = qq && torder.some(t => t.toLowerCase() === cleanTag(raw).toLowerCase());
+  let html = qq && !exact ? `<button type="button" class="cp-chip add-chip" data-add="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add \u201c${esc(cleanTag(raw))}\u201d</button>` : '';
+  html += list.map(t => `<button type="button" class="cp-chip" data-t="${esc(t)}" aria-pressed="${tdraft.has(t)}">${esc(t)}</button>`).join('');
+  if (!html) html = `<p class="cp-empty">No tags yet. Type one to add it.</p>`;
+  $('tpList').innerHTML = html;
+  $('tpApply').textContent = tdraft.size ? `Apply (${tdraft.size})` : 'Apply';
+}
+function tpAdd() {
+  const t = cleanTag($('tpQ').value); if (!t) return;
+  const have = torder.find(x => x.toLowerCase() === t.toLowerCase());
+  if (have) tdraft.add(have); else { torder.unshift(t); tdraft.add(t); }
+  $('tpQ').value = ''; tpRender(); $('tpQ').focus({ preventScroll: true });
+}
+function openTags() {
+  if (!cur || !owner) return;
+  clearTimeout(tclosing);
+  tdraft = new Set(cur.t);
+  torder = [...cur.t, ...allTags().filter(t => !cur.t.includes(t))]; // this piece's tags first, then the rest A to Z
+  $('tpQ').value = ''; tpRender();
+  tsheet.hidden = tsbg.hidden = false;
+  void tsheet.offsetHeight;
+  tsheet.classList.add('open'); tsbg.classList.add('open');
+  $('tpClose').focus({ preventScroll: true });
+}
+function closeTags() {
+  if (tsheet.hidden) return;
+  tsheet.classList.remove('open'); tsbg.classList.remove('open');
+  tclosing = setTimeout(() => { tsheet.hidden = tsbg.hidden = true; }, 300);
+  const b = $('tgbtn'); if (b) b.focus({ preventScroll: true });
+}
+$('drows').addEventListener('click', e => { if (e.target.closest('#tgbtn')) openTags(); });
+tsbg.addEventListener('click', closeTags);
+$('tpClose').addEventListener('click', closeTags);
+$('tpReset').addEventListener('click', () => { tdraft.clear(); tpRender(); });
+$('tpQ').addEventListener('input', tpRender);
+$('tpQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tpAdd(); } });
+$('tpList').addEventListener('click', e => {
+  const b = e.target.closest('.cp-chip'); if (!b) return;
+  if (b.dataset.add) { tpAdd(); return; }
+  const t = b.dataset.t; tdraft.has(t) ? tdraft.delete(t) : tdraft.add(t);
+  b.setAttribute('aria-pressed', tdraft.has(t));
+  $('tpApply').textContent = tdraft.size ? `Apply (${tdraft.size})` : 'Apply';
+});
+$('tpApply').addEventListener('click', () => {
+  if ($('tpQ').value.trim()) tpAdd(); // a typed tag that wasn't added yet counts
+  if (cur) {
+    const next = [...cur.t.filter(t => tdraft.has(t)), ...[...tdraft].filter(t => !cur.t.includes(t))];
+    if (next.join('|') !== cur.t.join('|')) {
+      cur.t = next; cur.h = hay(cur);
+      TAGSYNC.set(cur.id, next);
+      fillRows(cur); render();
+    }
+  }
+  closeTags();
+});
+addEventListener('hashchange', closeTags);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !tsheet.hidden) { e.stopImmediatePropagation(); closeTags(); } }, true);
+
+/* ---- size picker (bottom sheet, pick one: letter sizes or 0 to 10) ---- */
+const zsheet = $('zsheet'), zsbg = $('zsbg');
+let zclosing = 0;
+function openSizes() {
+  if (!cur || !owner) return;
+  clearTimeout(zclosing);
+  const chip = z => `<button type="button" class="cp-chip" data-z="${z}" aria-pressed="${z === cur.z}">${z}</button>`;
+  $('zopts').innerHTML = `<div class="grp" role="presentation">Letter</div><div class="z-chips">${SIZES.filter(z => isNaN(z)).map(chip).join('')}</div>`
+    + `<div class="grp" role="presentation">Number</div><div class="z-chips">${SIZES.filter(z => !isNaN(z)).map(chip).join('')}</div>`
+    + `<button type="button" class="opt none-opt" data-z="" aria-pressed="${!cur.z}"><span>No size</span>${CHECK}</button>`;
+  zsheet.hidden = zsbg.hidden = false;
+  void zsheet.offsetHeight;
+  zsheet.classList.add('open'); zsbg.classList.add('open');
+  ($('zopts').querySelector('.cp-chip[aria-pressed=true]') || $('zsht')).focus({ preventScroll: true });
+}
+function closeSizes() {
+  if (zsheet.hidden) return;
+  zsheet.classList.remove('open'); zsbg.classList.remove('open');
+  zclosing = setTimeout(() => { zsheet.hidden = zsbg.hidden = true; }, 300);
+  const b = $('szbtn'); if (b) b.focus({ preventScroll: true });
+}
+$('drows').addEventListener('click', e => { if (e.target.closest('#szbtn')) openSizes(); });
+zsbg.addEventListener('click', closeSizes);
+$('zopts').addEventListener('click', e => {
+  const o = e.target.closest('[data-z]'); if (!o || !cur) return;
+  const z = o.dataset.z;
+  $('zopts').querySelectorAll('[data-z]').forEach(x => x.setAttribute('aria-pressed', x === o));
+  if (z !== cur.z) { cur.z = z; SIZESYNC.set(cur.id, z); fillRows(cur); render(); }
+  setTimeout(closeSizes, 120);
+});
+addEventListener('hashchange', closeSizes);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !zsheet.hidden) { e.stopImmediatePropagation(); closeSizes(); } }, true);
+
 /* ---- owner sign-in sheet (tap the avatar) ---- */
 const asheet = $('asheet'), asbg = $('asbg');
 let aclosing = 0;
@@ -832,7 +992,7 @@ function setOwner(on, key) {
   owner = on;
   document.documentElement.classList.toggle('owner', on);
   $('me').setAttribute('aria-label', on ? 'Signed in. Account' : 'Sign in to edit');
-  if (!on) { closeSheet(); closeColors(); closeBrands(); closeMenu(false); closeConfirm(); }
+  if (!on) { closeSheet(); closeColors(); closeBrands(); closeTags(); closeSizes(); closeMenu(false); closeConfirm(); }
   if (cur && !$('detail').hidden) fillRows(cur);
   dispatchEvent(new Event('closet-owner'));
 }
@@ -841,7 +1001,7 @@ function openAuth() {
   clearTimeout(aclosing);
   $('ain').hidden = owner; $('aon').hidden = !owner;
   $('asht').textContent = owner ? 'You\u2019re signed in' : 'Sign in to edit';
-  $('anote').textContent = store.get('wd-edit-ok') ? 'You can change categories, colors and brands, and your changes save on every device. Visitors only see the closet.' : 'You can change categories, colors and brands. Until editing is set up on the server, changes stay on this device.';
+  $('anote').textContent = store.get('wd-edit-ok') ? 'You can change categories, colors, tags, brands and sizes, and your changes save on every device. Visitors only see the closet.' : 'You can change categories, colors, tags, brands and sizes. Until editing is set up on the server, changes stay on this device.';
   $('akey').value = ''; $('aerr').textContent = '';
   asheet.hidden = asbg.hidden = false;
   void asheet.offsetHeight;
@@ -871,6 +1031,7 @@ $('ain').addEventListener('submit', e => {
     if (st === 200) {
       syncOff = colSyncOff = brandSyncOff = false;
       Object.keys(PENDING).forEach(id => pushCat(id)); Object.keys(CPENDING).forEach(id => pushCols(id)); Object.keys(BPENDING).forEach(id => pushBrand(id));
+      for (const S of [TAGSYNC, SIZESYNC]) { S.off = false; Object.keys(S.pend).forEach(id => S.push(id)); }
     }
     closeAuth();
   });
