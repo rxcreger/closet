@@ -975,7 +975,7 @@ async function rvSuggest() {
   const d = rvd; if (!d) return;
   const subcategories = Object.keys(SUBS).flatMap(g => SUBS[g].map(s => ({ g, s })));
   try {
-    const { suggestion: s } = await rvApi('/api/suggest', { image: d.small, options: { subcategories, colors: PALETTE.map(x => x[0]), tags: rvOpts('t'), moods: rvOpts('m'), occasions: rvOpts('o'), fabrics: rvOpts('f') } });
+    const { suggestion: s } = await rvApi('/api/removebg', { image: d.small, options: { subcategories, colors: PALETTE.map(x => x[0]), tags: rvOpts('t'), moods: rvOpts('m'), occasions: rvOpts('o'), fabrics: rvOpts('f') } });
     if (rvd !== d) return;
     if (!d.s && s.s) { d.g = s.g; d.s = s.s; }
     [['c', s.colors], ['t', (s.tags || []).map(cleanTag)], ['m', s.mood], ['o', s.occasion], ['f', s.fabric]].forEach(([k, v]) => { if (!d[k].length) d[k] = (v || []).filter(Boolean); });
