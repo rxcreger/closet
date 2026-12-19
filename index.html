@@ -598,8 +598,49 @@ const row = (k, v) => `<div class="row"><dt>${k}</dt><dd${v ? '' : ' class="none
 let lastY = 0, cur = null;
 const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const catText = i => LABEL[i.g] + (i.s ? ' › ' + i.s : i.g === 'other' || i.n === 'Uncategorized' ? '' : ' › ' + i.n);
+// Generated title when a piece has no saved one: [Color] [1-2 descriptors] [subcategory]
+const TITLE_DESC = [ // [tag, word, tier, group]: tier 1 = material/pattern/detail, tier 2 = fit (only when nothing else)
+  ['Leather','Leather',1],['Velvet','Velvet',1],['Satin','Satin',1],['Silk','Silk',1],['Linen','Linen',1],['Denim','Denim',1],['Knit','Knit',1],['Lace','Lace',1],['Mesh','Mesh',1],['Sheer','Sheer',1],['Sequin','Sequin',1],['Wool','Wool',1],['Cashmere','Cashmere',1],['Cotton','Cotton',1],['Fur','Fur',1],
+  ['Floral','Floral',1,'pat'],['Plaid','Plaid',1,'pat'],['Vertical stripes','Striped',1,'pat'],['Horizontal stripes','Striped',1,'pat'],['Stripes','Striped',1,'pat'],['Logo print','Printed',1,'pat'],['Print','Printed',1,'pat'],['Pleated','Pleated',1],['Scalloped','Scalloped',1],['Mock neck','Mock neck',1],['Zip up','Zip-up',1],
+  ['Wide leg','Wide-leg',2,'leg'],['High waisted','High-waisted',2],['Straight leg','Straight-leg',2,'leg'],['Long sleeve','Long sleeve',2],['Sleeveless','Sleeveless',2]
+];
+const PLURAL_KEEP = /^(pants|shorts|jeans|leggings|boots|heels|flats|sandals|sneakers|earrings|trousers)$/i;
+function subTitle(i) {
+  let w = i.s || (i.n && i.n !== 'Uncategorized' ? i.n : LABEL[i.g] || '');
+  w = w.split('&')[0].trim().replace(/^other\s+/i, '');
+  w = w.replace(/^(mini|midi|maxi) (dress)es$/i, '$1 $2');
+  const last = w.split(' ').pop();
+  if (!PLURAL_KEEP.test(last)) w = w.replace(/(ss)es$/i, '$1').replace(/([^s])s$/i, '$1');
+  if (/^tank$/i.test(w)) w = 'tank top';
+  return /^t-shirt$/i.test(w) ? 'T-shirt' : w.charAt(0).toLowerCase() + w.slice(1);
+}
+function autoTitle(i) {
+  const sub = subTitle(i), lower = sub.toLowerCase();
+  const color = (i.c || []).find(c => c !== 'Multicolor' && c !== 'No color') || '';
+  const fab = [].concat(i.f || []);
+  const tags = (i.t || []).concat(fab);
+  const groups = new Set(), desc = [];
+  for (const tier of [1, 2]) {
+    if (tier === 2 && desc.length) break;
+    for (const [tag, word, t, grp] of TITLE_DESC) {
+      if (t !== tier || desc.length >= (tier === 1 ? 2 : 1)) continue;
+      if (!tags.includes(tag) || desc.includes(word) || (grp && groups.has(grp))) continue;
+      const w = word.toLowerCase();
+      if (lower.includes(w) || lower.includes(w.replace('-', ' ')) || w === color.toLowerCase()) continue;
+      if (grp === 'leg' && /leg|jeans|short|legging|skirt|dress/.test(lower)) continue;
+      if (word === 'Sleeveless' && /tank|cami|dress|vest|bra|top|bodysuit/.test(lower)) continue;
+      if (word === 'Long sleeve' && /^(coat|jacket|sweater)/.test(lower)) continue;
+      if (grp) groups.add(grp);
+      desc.push(word);
+    }
+  }
+  const words = [color, ...desc].filter(Boolean).map((x, k) => k ? x.charAt(0).toUpperCase() + x.slice(1) : x);
+  const t = words.concat(sub).join(' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const titleOf = i => i.ti || autoTitle(i);
 function fillRows(i) {
-  $('dn').textContent = i.ti || LABEL[i.g]; $('dn').className = i.ti ? 'dttl' : 'vh';
+  $('dn').textContent = titleOf(i); $('dn').className = 'dttl';
   if (!owner) {
     // Visitors: read-only; empty rows read "Not added"
     $('drows').innerHTML = row('Category', esc(catText(i))) + row('Colors', chips(i.c, true)) + row('Fabric', chips(i.f)) + row('Occasion', chips(i.o)) + row('Mood', chips(i.m)) + row('Tags', chips(i.t)) + row('Brand', i.b && esc(i.b)) + row('Size', i.z && esc(i.z));
